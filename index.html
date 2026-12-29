@@ -1,12 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hiu Voxel 3D - Laut 1000m</title>
-    <!-- Pemuatan Three.js dengan fallback CDN ganda agar andal di seluruh browser/WebView -->
-    <script src="https://unpkg.com/three@0.128.0/build/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';"></script>
+    <!-- Pemuatan Three.js dengan fallback CDN ganda agar andal di Android & Browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -27,6 +27,8 @@
         }
 
         #gameCanvas {
+            position: fixed;
+            inset: 0;
             display: block;
             width: 100vw;
             height: 100vh;
@@ -46,9 +48,38 @@
             color: #0f172a;
         }
 
+        /* Radar Mini-Map 2D Melingkar (Klik untuk membuka Peta Atas) */
+        #radar-box {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            width: 108px;
+            height: 108px;
+            border-radius: 50%;
+            border: 4px solid #0f172a;
+            background: rgba(12, 74, 110, 0.92);
+            box-shadow: 4px 4px 0px #0f172a;
+            overflow: hidden;
+            z-index: 25;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        #radar-box:active {
+            transform: scale(0.95);
+        }
+
+        #radarCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
         /* HUD Status Atas */
         #hud-top {
-            position: absolute;
+            position: fixed;
             top: 14px;
             left: 132px;
             right: 148px;
@@ -88,7 +119,7 @@
 
         /* Bar Tenaga Voxel */
         .stamina-wrap {
-            width: 82px;
+            width: 84px;
             height: 13px;
             background: #1e293b;
             border: 2.5px solid #0f172a;
@@ -110,11 +141,47 @@
             transition: width 0.1s linear;
         }
 
+        /* Tombol View (Mata) & Suara di Pojok Kanan Atas */
+        #top-right-controls {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 30;
+        }
+
+        .top-icon-btn {
+            height: 44px;
+            min-width: 44px;
+            padding: 0 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #0f172a;
+            transition: transform 0.1s ease, background-color 0.1s ease;
+        }
+
+        .top-icon-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #0f172a;
+        }
+
+        .top-icon-btn.zoom-active {
+            background: #bae6fd;
+        }
+
         /* Garis Pengukur Kedalaman di Sebelah Kiri Layar */
         #depth-gauge {
-            position: absolute;
+            position: fixed;
             left: 14px;
-            top: 138px;
+            top: 134px;
             bottom: 162px;
             width: 108px;
             z-index: 20;
@@ -235,67 +302,9 @@
             white-space: nowrap;
         }
 
-        /* Radar Mini-Map 2D Melingkar (Ala GTA) */
-        #radar-box {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            width: 112px;
-            height: 112px;
-            border-radius: 50%;
-            border: 4px solid #0f172a;
-            background: rgba(12, 74, 110, 0.9);
-            box-shadow: 4px 4px 0px #0f172a;
-            overflow: hidden;
-            z-index: 25;
-            pointer-events: none;
-        }
-
-        #radarCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* Tombol View (Mata) & Suara di Pojok Kanan Atas */
-        #top-right-controls {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 30;
-        }
-
-        .top-icon-btn {
-            height: 44px;
-            min-width: 44px;
-            padding: 0 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #0f172a;
-            transition: transform 0.1s ease, background-color 0.1s ease;
-        }
-
-        .top-icon-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 2px 2px 0px #0f172a;
-        }
-
-        .top-icon-btn.zoom-active {
-            background: #bae6fd;
-        }
-
         /* Sebelah Kiri: Virtual Analog Joystick */
         #joystick-zone {
-            position: absolute;
+            position: fixed;
             bottom: 22px;
             left: 22px;
             width: 132px;
@@ -353,7 +362,7 @@
 
         /* Sebelah Kanan: Grid 4 Tombol Aksi */
         #controls-right {
-            position: absolute;
+            position: fixed;
             bottom: 22px;
             right: 22px;
             display: grid;
@@ -408,11 +417,11 @@
 
         /* Petunjuk Kamera */
         #cam-hint {
-            position: absolute;
+            position: fixed;
             bottom: 112px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.78);
+            background: rgba(15, 23, 42, 0.8);
             color: #f8fafc;
             border: 2px solid #38bdf8;
             border-radius: 8px;
@@ -430,11 +439,132 @@
             opacity: 0;
         }
 
+        /* Modal Peta Samudra Penuh (Top-Down View) */
+        #full-map-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9500;
+            padding: 16px;
+        }
+
+        #full-map-overlay.open {
+            display: flex;
+        }
+
+        .full-map-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .full-map-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .full-map-title {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .full-map-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-ctrl-btn {
+            padding: 6px 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border: 2.5px solid #0f172a;
+            border-radius: 8px;
+            box-shadow: 2px 2px 0px #0f172a;
+            background: #e2e8f0;
+            color: #0f172a;
+            cursor: pointer;
+        }
+
+        .map-ctrl-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px #0f172a;
+        }
+
+        .map-ctrl-btn.close-btn {
+            background: #fecaca;
+        }
+
+        #full-map-canvas-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 64vh;
+            margin: 0 auto;
+            border: 3.5px solid #0f172a;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0c4a6e;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        #fullMapCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .full-map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #334155;
+            background: #e2e8f0;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 2px solid #0f172a;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border: 1.5px solid #0f172a;
+            border-radius: 2px;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+
         /* Layar Mulai */
         #start-screen {
             position: fixed;
             inset: 0;
-            background: rgba(12, 74, 110, 0.85);
+            background: radial-gradient(circle at center, rgba(16, 94, 130, 0.86), rgba(8, 45, 68, 0.95));
             backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
@@ -472,13 +602,14 @@
             font-weight: 900;
             margin-bottom: 8px;
             color: #0f172a;
+            letter-spacing: 0.5px;
         }
 
         .start-card p {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             line-height: 1.5;
             color: #334155;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .controls-guide {
@@ -486,13 +617,13 @@
             grid-template-columns: 1fr 1fr;
             gap: 8px;
             text-align: left;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             background: #e2e8f0;
             padding: 12px;
             border-radius: 8px;
             border: 2.5px solid #0f172a;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .guide-item {
@@ -504,8 +635,8 @@
         #btn-start {
             width: 100%;
             padding: 16px;
-            font-size: 1.15rem;
-            font-weight: 800;
+            font-size: 1.12rem;
+            font-weight: 900;
             background: #38bdf8;
             color: #0f172a;
             border: 3.5px solid #0f172a;
@@ -526,7 +657,6 @@
             box-shadow: 1px 1px 0px #0f172a;
         }
 
-        /* Pesan Error / Status CDN Ringkas */
         #engine-alert {
             position: fixed;
             top: 50%;
@@ -542,14 +672,14 @@
             text-align: center;
             font-size: 0.85rem;
             font-weight: 700;
-            z-index: 10001;
+            z-index: 10002;
             display: none;
         }
 
         @media (max-width: 640px) {
             #hud-top {
-                left: 118px;
-                right: 128px;
+                left: 112px;
+                right: 126px;
                 top: 10px;
             }
             .hud-card {
@@ -565,8 +695,8 @@
                 height: 11px;
             }
             #radar-box {
-                width: 92px;
-                height: 92px;
+                width: 90px;
+                height: 90px;
                 top: 10px;
                 left: 10px;
             }
@@ -583,7 +713,7 @@
             }
             #depth-gauge {
                 left: 10px;
-                top: 114px;
+                top: 110px;
                 bottom: 148px;
             }
             #joystick-zone {
@@ -610,14 +740,18 @@
             #cam-hint {
                 bottom: 158px;
                 font-size: 0.66rem;
-                padding: 3px 9px;
             }
         }
     </style>
 </head>
 <body>
-
+    <!-- Canvas 3D Utama -->
     <canvas id="gameCanvas"></canvas>
+
+    <!-- Radar Mini-Map 2D Melingkar (Tap untuk membuka Peta Samudra Penuh) -->
+    <div id="radar-box" title="Tap untuk membuka Peta Atas & Pin Penuntun">
+        <canvas id="radarCanvas" width="120" height="120"></canvas>
+    </div>
 
     <!-- HUD Status Atas -->
     <div id="hud-top">
@@ -626,18 +760,39 @@
                 <span>Posisi:</span>
                 <span id="hud-pos" class="hud-val">0, 0m</span>
             </div>
-            <span style="color:#cbd5e1;">|</span>
             <div class="hud-stat">
                 <span>Ikan:</span>
                 <span id="hud-score" class="hud-val">0</span>
             </div>
             <div class="hud-stat">
                 <span>Tenaga:</span>
-                <div class="stamina-wrap">
-                    <div id="stamina-fill"></div>
-                </div>
+                <div class="stamina-wrap"><div id="stamina-fill"></div></div>
             </div>
         </div>
+    </div>
+
+    <!-- Tombol View (Mata) & Tombol Audio di Pojok Kanan Atas -->
+    <div id="top-right-controls">
+        <button id="view-btn" class="voxel-panel top-icon-btn" type="button" title="Ganti Mode View Kamera (V)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="square">
+                <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z" fill="#e0f2fe"></path>
+                <circle cx="12" cy="12" r="3.2" fill="#0284c7"></circle>
+            </svg>
+            <span id="view-label">NORMAL</span>
+        </button>
+
+        <button id="sound-btn" class="voxel-panel top-icon-btn" type="button" title="Suara Efek Air">
+            <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="square">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#38bdf8"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="square">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#94a3b8"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
     </div>
 
     <!-- Garis Pengukur Kedalaman di Sebelah Kiri Layar -->
@@ -689,33 +844,31 @@
         </div>
     </div>
 
-    <!-- Radar Mini-Map 2D Melingkar (Ala GTA) -->
-    <div id="radar-box">
-        <canvas id="radarCanvas" width="112" height="112"></canvas>
-    </div>
-
-    <!-- Tombol View (Mata) & Tombol Audio di Pojok Kanan Atas -->
-    <div id="top-right-controls">
-        <button id="view-btn" class="voxel-panel top-icon-btn" title="Ganti Mode View Kamera (V)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="square">
-                <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z" fill="#e0f2fe"></path>
-                <circle cx="12" cy="12" r="3.2" fill="#0284c7"></circle>
-            </svg>
-            <span id="view-label">NORMAL</span>
-        </button>
-
-        <button id="sound-btn" class="voxel-panel top-icon-btn" title="Suara Efek Air">
-            <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="square">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#38bdf8"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-            <svg id="icon-sound-off" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="square">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#94a3b8"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
-            </svg>
-        </button>
+    <!-- Modal Peta Samudra Penuh (Tampak Atas 1000m x 1000m) -->
+    <div id="full-map-overlay">
+        <div class="voxel-panel full-map-card">
+            <div class="full-map-header">
+                <div class="full-map-title">🗺️ PETA SAMUDRA (TAMPAK ATAS)</div>
+                <div class="full-map-actions">
+                    <button id="btn-clear-pin" class="map-ctrl-btn" type="button">Hapus Pin</button>
+                    <button id="btn-close-map" class="map-ctrl-btn close-btn" type="button">TUTUP ✕</button>
+                </div>
+            </div>
+            <div id="full-map-canvas-wrap">
+                <canvas id="fullMapCanvas" width="520" height="520"></canvas>
+            </div>
+            <div class="full-map-legend">
+                <div class="legend-items">
+                    <span><i class="legend-dot" style="background:#ffffff;border-radius:50%;"></i>Hiu</span>
+                    <span><i class="legend-dot" style="background:#facc15;"></i>Ikan Dangkal</span>
+                    <span><i class="legend-dot" style="background:#38bdf8;"></i>Ikan Dalam</span>
+                    <span><i class="legend-dot" style="background:#fb7185;border-radius:50%;"></i>Predator Baru</span>
+                    <span><i class="legend-dot" style="background:#34d399;border-radius:50%;"></i>Pari Manta</span>
+                    <span>📍 Pin Tujuan</span>
+                </div>
+                <span id="full-map-pin-info">Tap peta untuk pasang 📍</span>
+            </div>
+        </div>
     </div>
 
     <!-- Sebelah Kiri: Virtual Analog Joystick -->
@@ -729,13 +882,13 @@
         </div>
     </div>
 
-    <!-- Petunjuk Orbit Kamera -->
+    <!-- Petunjuk Orbit Kamera (otomatis hilang setelah 5 detik) -->
     <div id="cam-hint">Geser layar orbit 360° • Pinch/Scroll zoom</div>
 
     <!-- Sebelah Kanan: 4 Tombol Aksi Voxel -->
     <div id="controls-right">
-        <!-- 1. Berenang Naik (Hiu Voxel Mendongak ke Atas) -->
-        <button id="btn-up" class="action-btn" aria-label="Berenang Naik">
+        <!-- 1. Berenang Naik -->
+        <button id="btn-up" class="action-btn" type="button" aria-label="Berenang Naik">
             <svg viewBox="0 0 48 48" fill="none">
                 <path d="M12 18 L12 8 L22 8" stroke="#0284c7" stroke-width="3.5" stroke-linecap="square"/>
                 <rect x="30" y="10" width="8" height="8" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
@@ -747,8 +900,8 @@
             <span>NAIK</span>
         </button>
 
-        <!-- 2. Berenang Cepat (Sirip Punggung Voxel) -->
-        <button id="btn-fast" class="action-btn" aria-label="Berenang Cepat">
+        <!-- 2. Berenang Cepat -->
+        <button id="btn-fast" class="action-btn" type="button" aria-label="Berenang Cepat">
             <svg viewBox="0 0 48 48" fill="none">
                 <rect x="6" y="18" width="10" height="3.5" fill="#0284c7"/>
                 <rect x="4" y="25" width="12" height="3.5" fill="#0284c7"/>
@@ -761,8 +914,8 @@
             <span>CEPAT</span>
         </button>
 
-        <!-- 3. Berenang Turun (Hiu Voxel Menukik ke Bawah) -->
-        <button id="btn-down" class="action-btn" aria-label="Berenang Turun">
+        <!-- 3. Berenang Turun -->
+        <button id="btn-down" class="action-btn" type="button" aria-label="Berenang Turun">
             <svg viewBox="0 0 48 48" fill="none">
                 <path d="M12 28 L12 38 L22 38" stroke="#0284c7" stroke-width="3.5" stroke-linecap="square"/>
                 <rect x="14" y="8" width="8" height="8" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
@@ -774,8 +927,8 @@
             <span>TURUN</span>
         </button>
 
-        <!-- 4. Attack (Rahang & Gigi Voxel Hiu) -->
-        <button id="btn-attack" class="action-btn" aria-label="Serang Gigit">
+        <!-- 4. Attack / Gigit -->
+        <button id="btn-attack" class="action-btn" type="button" aria-label="Serang Gigit">
             <svg viewBox="0 0 48 48" fill="none">
                 <rect x="8" y="10" width="32" height="7" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
                 <polygon points="11,17 15,24 19,17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
@@ -794,63 +947,60 @@
     <div id="start-screen">
         <div class="voxel-panel start-card">
             <div class="voxel-badge">3D VOXEL OCEAN • 1000m × 500m</div>
-            <h1>Hiu Voxel 3D</h1>
-            <p>Jelajahi samudra blok voxel seluas <strong>1 km</strong> hingga kedalaman <strong>500 meter</strong> dengan kamera belakang karakter 360°.</p>
+            <h1>HIU VOXEL 3D</h1>
+            <p>Jelajahi samudra luas 1.000m × 500m dengan 1.900 penghuni laut dalam + <strong>90 NPC baru (10 spesies)</strong>, jarak pandang 100m, kamera 360°, serta peta pin penuntun (📍).</p>
             <div class="controls-guide">
-                <div class="guide-item">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="6" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/><rect x="6" y="6" width="4" height="4" fill="#0f172a"/></svg>
-                    <span><strong>Joystick / WASD:</strong> Belok</span>
-                </div>
-                <div class="guide-item">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/><path d="M8 2v12" stroke="#0f172a" stroke-width="2"/></svg>
-                    <span><strong>Geser / Pinch:</strong> Kamera</span>
-                </div>
-                <div class="guide-item">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 9l4-5 4 5H4z" fill="#0284c7"/><path d="M4 11l4 4 4-4H4z" fill="#64748b"/></svg>
-                    <span><strong>Naik/Turun:</strong> Q/E</span>
-                </div>
-                <div class="guide-item">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2" fill="#fecaca" stroke="#0f172a" stroke-width="2"/><path d="M5 7l3 3 3-3" stroke="#0f172a" stroke-width="2" fill="none"/></svg>
-                    <span><strong>Cepat/Gigit:</strong> Shift/F</span>
-                </div>
+                <div class="guide-item">🕹️ <span>Kiri: Analog Renang</span></div>
+                <div class="guide-item">⬆️⬇️ <span>Kanan: Naik & Turun</span></div>
+                <div class="guide-item">⚡🦷 <span>Kanan: Cepat & Gigit</span></div>
+                <div class="guide-item">🗺️📍 <span>Tap Radar: Peta & Pin</span></div>
             </div>
-            <button id="btn-start" type="button">MULAI MENYELAM</button>
+            <button id="btn-start" type="button" onclick="window.__startHiuGame && window.__startHiuGame()">MULAI MENYELAM</button>
         </div>
     </div>
 
-    <!-- Alert Peringatan Jika Mesin 3D Gagal Muat -->
+    <!-- Notifikasi Darurat Jika WebGL / Library Gagal -->
     <div id="engine-alert">
-        Mesin 3D sedang memuat atau koneksi terhambat. Pastikan koneksi internet aktif lalu muat ulang halaman.
+        Mesin 3D sedang memuat atau browser membatasi WebGL. Pastikan koneksi internet aktif lalu muat ulang halaman.
     </div>
 
 <script>
 (function () {
-    // --- ELEMEN UI & KONSTANTA ---
+    'use strict';
+
+    // --- KONSTANTA DUNIA SAMUDRA ---
     const MAP_SIZE = 1000;
-    const HALF_MAP = 500;
+    const HALF_MAP = MAP_SIZE / 2; // -500 s/d +500
     const MAX_DEPTH = 500;
 
+    // --- REFERENSI ELEMEN UI ---
     const canvas = document.getElementById('gameCanvas');
+    const radarBox = document.getElementById('radar-box');
     const radarCanvas = document.getElementById('radarCanvas');
     const radarCtx = radarCanvas ? radarCanvas.getContext('2d') : null;
-
+    const fullMapOverlay = document.getElementById('full-map-overlay');
+    const fullMapCanvas = document.getElementById('fullMapCanvas');
+    const fullMapCtx = fullMapCanvas ? fullMapCanvas.getContext('2d') : null;
+    const fullMapPinInfo = document.getElementById('full-map-pin-info');
+    const btnClearPin = document.getElementById('btn-clear-pin');
+    const btnCloseMap = document.getElementById('btn-close-map');
     const hudPos = document.getElementById('hud-pos');
     const hudScore = document.getElementById('hud-score');
     const staminaFill = document.getElementById('stamina-fill');
     const depthMarker = document.getElementById('depth-marker');
     const depthMarkerLabel = document.getElementById('depth-marker-label');
     const depthSandZone = document.getElementById('depth-sand-zone');
-
     const startScreen = document.getElementById('start-screen');
     const btnStart = document.getElementById('btn-start');
-    const soundBtn = document.getElementById('sound-btn');
     const viewBtn = document.getElementById('view-btn');
     const viewLabel = document.getElementById('view-label');
+    const soundBtn = document.getElementById('sound-btn');
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
+    const camHint = document.getElementById('cam-hint');
     const engineAlert = document.getElementById('engine-alert');
 
-    // --- AUDIO SINTESIS (WEB AUDIO API) ---
+    // --- SISTEM EFEK SUARA WEB AUDIO (TANPA FILE EKSTERNAL) ---
     let audioCtx = null;
     let soundEnabled = true;
 
@@ -858,15 +1008,13 @@
         try {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
+                if (AudioContextClass) audioCtx = new AudioContextClass();
             }
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
         } catch (err) {
-            // Abaikan pembatasan audio browser
+            // Abaikan bila browser memblokir audio sebelum interaksi
         }
     }
 
@@ -876,11 +1024,11 @@
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(60, now + 0.14);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
             gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now);
@@ -894,16 +1042,15 @@
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'triangle';
+            osc.type = 'square';
             osc.frequency.setValueAtTime(340, now);
             osc.frequency.setValueAtTime(510, now + 0.06);
-            osc.frequency.setValueAtTime(680, now + 0.12);
-            gain.gain.setValueAtTime(0.16, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now);
-            osc.stop(now + 0.23);
+            osc.stop(now + 0.17);
         } catch (e) {}
     }
 
@@ -913,36 +1060,77 @@
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
+            osc.type = 'triangle';
             osc.frequency.setValueAtTime(110, now);
-            osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.005, now + 0.2);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.22);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now);
-            osc.stop(now + 0.22);
+            osc.stop(now + 0.25);
         } catch (e) {}
     }
 
     if (soundBtn) {
-        soundBtn.addEventListener('click', () => {
+        soundBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
             soundEnabled = !soundEnabled;
-            if (iconSoundOn) iconSoundOn.style.display = soundEnabled ? 'block' : 'none';
-            if (iconSoundOff) iconSoundOff.style.display = soundEnabled ? 'none' : 'block';
+            iconSoundOn.style.display = soundEnabled ? 'block' : 'none';
+            iconSoundOff.style.display = soundEnabled ? 'none' : 'block';
+            if (soundEnabled) initAudio();
         });
     }
 
-    // --- FUNGSI INISIALISASI GAME SETELAH THREE.JS SIAP ---
+    // --- KONTROL MULAI GAME ---
+    let gameStarted = false;
+    let engineBooted = false;
+
+    function startGame(e) {
+        if (e && typeof e.preventDefault === 'function') {
+            e.preventDefault();
+        }
+        initAudio();
+        if (!engineBooted) {
+            bootGameEngine();
+        }
+        gameStarted = true;
+        if (startScreen) {
+            startScreen.style.display = 'none';
+        }
+        if (camHint) {
+            setTimeout(() => {
+                camHint.classList.add('hidden-hint');
+            }, 5000);
+        }
+    }
+
+    window.__startHiuGame = startGame;
+
+    if (btnStart) {
+        btnStart.addEventListener('click', startGame);
+        btnStart.addEventListener('touchend', function (e) {
+            e.preventDefault();
+            startGame(e);
+        }, { passive: false });
+    }
+    window.addEventListener('keydown', (e) => {
+        if (!gameStarted && (e.code === 'Space' || e.code === 'Enter')) {
+            startGame(e);
+        }
+    });
+
+    // --- INISIALISASI MESIN 3D VOXEL ---
     function bootGameEngine() {
+        if (engineBooted) return;
         if (typeof window.THREE === 'undefined') {
             if (engineAlert) engineAlert.style.display = 'block';
             return;
         }
+        engineBooted = true;
         if (engineAlert) engineAlert.style.display = 'none';
 
         try {
-            // --- INISIALISASI THREE.JS ---
             const renderer = new THREE.WebGLRenderer({
                 canvas: canvas,
                 antialias: true,
@@ -954,24 +1142,25 @@
             const scene = new THREE.Scene();
             const shallowColor = new THREE.Color('#1995ad');
             const deepColor = new THREE.Color('#135b7c');
+            const aboveWaterBg = new THREE.Color('#7dd3fc');
             scene.background = shallowColor.clone();
-            scene.fog = new THREE.FogExp2('#1995ad', 0.0058);
+            scene.fog = new THREE.Fog('#1995ad', 55, 100); // Jarak pandang jernih 100 meter di sekeliling hiu
 
-            const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 420);
+            const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.4, 240);
 
             // Pencahayaan Voxel
-            const ambientLight = new THREE.AmbientLight('#c7f0ff', 0.72);
+            const ambientLight = new THREE.AmbientLight('#c7f0ff', 0.78);
             scene.add(ambientLight);
 
-            const sunLight = new THREE.DirectionalLight('#ffffff', 0.95);
+            const sunLight = new THREE.DirectionalLight('#ffffff', 0.98);
             sunLight.position.set(140, 280, 120);
             scene.add(sunLight);
 
-            const bottomFillLight = new THREE.DirectionalLight('#38bdf8', 0.35);
+            const bottomFillLight = new THREE.DirectionalLight('#38bdf8', 0.4);
             bottomFillLight.position.set(-100, -200, -80);
             scene.add(bottomFillLight);
 
-            // --- FUNGSI BANTU PEMBUAT BLOK VOXEL ---
+            // --- CACHE GEOMETRI & MATERIAL VOXEL ---
             const boxGeoCache = new Map();
             function getBoxGeo(w, h, d) {
                 const key = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}`;
@@ -989,8 +1178,28 @@
                 return matCache.get(colorHex);
             }
 
+            const translucentMatCache = new Map();
+            function getTranslucentVoxelMat(colorHex, opacity = 0.55) {
+                const key = `${colorHex}_${opacity}`;
+                if (!translucentMatCache.has(key)) {
+                    translucentMatCache.set(key, new THREE.MeshLambertMaterial({
+                        color: colorHex,
+                        transparent: true,
+                        opacity: opacity
+                    }));
+                }
+                return translucentMatCache.get(key);
+            }
+
             function addVoxel(parent, w, h, d, x, y, z, colorHex) {
                 const mesh = new THREE.Mesh(getBoxGeo(w, h, d), getVoxelMat(colorHex));
+                mesh.position.set(x, y, z);
+                parent.add(mesh);
+                return mesh;
+            }
+
+            function addTranslucentVoxel(parent, w, h, d, x, y, z, colorHex, opacity = 0.55) {
+                const mesh = new THREE.Mesh(getBoxGeo(w, h, d), getTranslucentVoxelMat(colorHex, opacity));
                 mesh.position.set(x, y, z);
                 parent.add(mesh);
                 return mesh;
@@ -1054,7 +1263,7 @@
                 const coralPalette = ['#ff6b6b', '#ff9f43', '#a55eea', '#ff7eb3', '#2ed573', '#ffdd59'];
                 const rockPalette = ['#64748b', '#475569', '#78716c'];
 
-                for (let i = 0; i < 230; i++) {
+                for (let i = 0; i < 220; i++) {
                     const x = (Math.random() - 0.5) * (MAP_SIZE - 50);
                     const z = (Math.random() - 0.5) * (MAP_SIZE - 50);
                     const groundY = getSeabedY(x, z);
@@ -1065,25 +1274,21 @@
                     cluster.position.set(x, groundY, z);
 
                     if (type === 0) {
-                        // Karang Otak Voxel
                         addVoxel(cluster, 6, 3, 6, 0, 1.5, 0, cMain);
                         addVoxel(cluster, 4.5, 2.5, 4.5, 0, 4, 0, '#ffffff');
                         addVoxel(cluster, 3, 2, 3, 0.5, 6, -0.5, cMain);
                     } else if (type === 1) {
-                        // Karang Bercabang (Staghorn)
                         addVoxel(cluster, 2.5, 8, 2.5, 0, 4, 0, cMain);
                         addVoxel(cluster, 5, 2, 2, -2, 6, 0, cMain);
                         addVoxel(cluster, 2, 5, 2, -3.5, 8.5, 0, cMain);
                         addVoxel(cluster, 4.5, 2, 2, 2, 7.5, 0.5, cMain);
                         addVoxel(cluster, 2, 4.5, 2, 3.2, 9.8, 0.5, cMain);
                     } else if (type === 2) {
-                        // Batu Karang
                         const rCol = rockPalette[i % rockPalette.length];
                         addVoxel(cluster, 8, 4, 7, 0, 2, 0, rCol);
                         addVoxel(cluster, 5, 3, 5, -1, 5.5, 0.5, rCol);
                         addVoxel(cluster, 3, 2.5, 3, 2.5, 4.5, -1.5, cMain);
                     } else {
-                        // Anemon Warna-Warni
                         addVoxel(cluster, 5, 2, 5, 0, 1, 0, '#d97706');
                         for (let t = -1; t <= 1; t++) {
                             addVoxel(cluster, 1.2, 4.5, 1.2, t * 1.6, 4, -1.2, cMain);
@@ -1095,8 +1300,7 @@
                 }
                 scene.add(coralGroup);
 
-                // Rumput Laut / Kelp Voxel
-                for (let i = 0; i < 160; i++) {
+                for (let i = 0; i < 150; i++) {
                     const x = (Math.random() - 0.5) * (MAP_SIZE - 40);
                     const z = (Math.random() - 0.5) * (MAP_SIZE - 40);
                     const groundY = getSeabedY(x, z);
@@ -1115,24 +1319,37 @@
                 }
             }
 
-            // --- 3. PERMUKAAN AIR VOXEL BEROMBAK & SINAR MATAHARI ---
+            // --- 3. PERMUKAAN AIR VOXEL BEROMBAK & LANGIT VOXEL ---
             let waterGridMesh = null;
             const WATER_COLS = 36;
             const WATER_TILE_SIZE = MAP_SIZE / WATER_COLS;
             const waterDummy = new THREE.Object3D();
 
-            function buildVoxelSurfaceAndRays() {
+            function buildVoxelSurfaceAndSky() {
                 const total = WATER_COLS * WATER_COLS;
                 const geo = new THREE.BoxGeometry(WATER_TILE_SIZE * 0.96, 1.2, WATER_TILE_SIZE * 0.96);
                 const mat = new THREE.MeshLambertMaterial({
                     color: '#67e8f9',
                     transparent: true,
-                    opacity: 0.68
+                    opacity: 0.48
                 });
 
                 waterGridMesh = new THREE.InstancedMesh(geo, mat, total);
                 scene.add(waterGridMesh);
 
+                // Langit Voxel (Matahari & Awan Blok) di atas permukaan air (Y > 0)
+                const skyGroup = new THREE.Group();
+                addVoxel(skyGroup, 26, 26, 26, 180, 165, -210, '#fef08a');
+                for (let i = 0; i < 24; i++) {
+                    const cx = (Math.random() - 0.5) * (MAP_SIZE - 100);
+                    const cz = (Math.random() - 0.5) * (MAP_SIZE - 100);
+                    const cy = 62 + (i % 5) * 11;
+                    addVoxel(skyGroup, 28, 6, 16, cx, cy, cz, '#ffffff');
+                    addVoxel(skyGroup, 16, 5, 12, cx + 5, cy + 4, cz + 2, '#f1f5f9');
+                }
+                scene.add(skyGroup);
+
+                // Sinar Cahaya Bawah Air
                 const rayGroup = new THREE.Group();
                 const rayMat = new THREE.MeshBasicMaterial({
                     color: '#e0f2fe',
@@ -1141,7 +1358,7 @@
                     depthWrite: false
                 });
 
-                for (let i = 0; i < 28; i++) {
+                for (let i = 0; i < 26; i++) {
                     const w = 10 + (i % 4) * 5;
                     const h = 150 + (i % 3) * 40;
                     const ray = new THREE.Mesh(getBoxGeo(w, h, w), rayMat);
@@ -1178,7 +1395,6 @@
             function createVoxelShark() {
                 const root = new THREE.Group();
                 const bodyGroup = new THREE.Group();
-                // Geser +1.3 pada Z agar bagian insang (-1.3) tepat berada di titik pusat pivot root (0,0,0)
                 bodyGroup.position.set(0, 0, 1.3);
                 root.add(bodyGroup);
 
@@ -1198,14 +1414,13 @@
                 addVoxel(bodyGroup, 2.3, 0.9, 2.6, 0, -0.65, -0.7, cBelly);
                 addVoxel(bodyGroup, 1.9, 0.4, 2.4, 0, 1.25, -0.7, cTopDark);
 
-                // Celah Insang Kiri & Kanan
                 for (let g = 0; g < 3; g++) {
                     const gz = -0.95 - g * 0.35;
                     addVoxel(bodyGroup, 0.14, 0.95, 0.16, -1.28, -0.05, gz, cGill);
                     addVoxel(bodyGroup, 0.14, 0.95, 0.16,  1.28, -0.05, gz, cGill);
                 }
 
-                // Sirip Punggung Utama (Dorsal Fin)
+                // Sirip Punggung Utama
                 addVoxel(bodyGroup, 0.42, 0.75, 1.35, 0, 1.65, -0.9, cTopDark);
                 addVoxel(bodyGroup, 0.36, 0.70, 0.95, 0, 2.35, -1.05, cTopMid);
                 addVoxel(bodyGroup, 0.30, 0.65, 0.55, 0, 2.95, -1.2, cTopDark);
@@ -1224,14 +1439,12 @@
 
                 addVoxel(headBendPivot, 1.75, 0.22, 1.6, 0, -0.28, 1.65, cMouth);
 
-                // Gigi Atas Voxel
                 for (let tx = -0.65; tx <= 0.65; tx += 0.32) {
                     addVoxel(headBendPivot, 0.16, 0.22, 0.16, tx, -0.34, 2.35, cTooth);
                 }
                 addVoxel(headBendPivot, 0.16, 0.22, 0.16, -0.78, -0.34, 1.9, cTooth);
                 addVoxel(headBendPivot, 0.16, 0.22, 0.16,  0.78, -0.34, 1.9, cTooth);
 
-                // Mata Kartun Voxel
                 addVoxel(headBendPivot, 0.22, 0.55, 0.55, -1.16, 0.42, 1.15, cEyeW);
                 addVoxel(headBendPivot, 0.26, 0.32, 0.32, -1.18, 0.40, 1.22, cEyeB);
                 addVoxel(headBendPivot, 0.22, 0.55, 0.55,  1.16, 0.42, 1.15, cEyeW);
@@ -1255,8 +1468,6 @@
 
                 addVoxel(midRearBendPivot, 2.0, 1.35, 1.9, 0, 0.25, -0.85, cTopMid);
                 addVoxel(midRearBendPivot, 1.8, 0.75, 1.9, 0, -0.55, -0.85, cBelly);
-
-                // Sirip Perut (Pelvic Fins)
                 addVoxel(midRearBendPivot, 0.85, 0.25, 0.75, -1.15, -0.75, -0.95, cSide);
                 addVoxel(midRearBendPivot, 0.85, 0.25, 0.75,  1.15, -0.75, -0.95, cSide);
 
@@ -1269,7 +1480,7 @@
                 addVoxel(rearPedunclePivot, 1.15, 0.48, 1.6, 0, -0.38, -0.75, cBellySh);
                 addVoxel(rearPedunclePivot, 0.28, 0.55, 0.55, 0, 0.82, -0.65, cTopDark);
 
-                // E. SIRIP DADA KIRI & KANAN (Pectoral Fins)
+                // E. SIRIP DADA KIRI & KANAN
                 const leftFinPivot = new THREE.Group();
                 leftFinPivot.position.set(-1.15, -0.55, -0.35);
                 addVoxel(leftFinPivot, 1.3, 0.28, 1.25, -0.6, 0, -0.1, cSide);
@@ -1312,7 +1523,7 @@
             const sharkRig = createVoxelShark();
             scene.add(sharkRig.root);
 
-            // --- 5. KAWANAN IKAN VOXEL MANGSA ---
+            // --- 5. KAWANAN IKAN VOXEL ZONA DANGKAL (0-100m) ---
             const fishes = [];
             const fishColors = ['#fb923c', '#38bdf8', '#facc15', '#f472b6', '#4ade80'];
 
@@ -1324,7 +1535,6 @@
                 addVoxel(fg, 0.55, 0.55, 0.45, 0, 0, 0.85, '#ffffff');
                 addVoxel(fg, 0.82, 0.22, 0.22, 0, 0.12, 0.88, '#0f172a');
 
-                // Sirip ekor berengsel agar bisa mengibas alami saat berenang
                 const tailPivot = new THREE.Group();
                 tailPivot.position.set(0, 0, -0.68);
                 addVoxel(tailPivot, 0.2, 0.95, 0.55, 0, 0, -0.28, col);
@@ -1334,11 +1544,10 @@
                 const z = (Math.random() - 0.5) * (MAP_SIZE - 80);
                 const floorY = getSeabedY(x, z) + 8;
                 const y = initial
-                    ? -8 - Math.random() * (Math.abs(floorY) - 12)
-                    : -10 - Math.random() * 240;
+                    ? -4 - Math.random() * 92
+                    : -5 - Math.random() * 90;
 
-                const startY = Math.max(floorY, y);
-                fg.position.set(x, startY, z);
+                fg.position.set(x, Math.max(floorY, y), z);
                 scene.add(fg);
 
                 const initYaw = Math.random() * Math.PI * 2;
@@ -1356,56 +1565,36 @@
                 });
             }
 
-            for (let i = 0; i < 65; i++) {
+            for (let i = 0; i < 80; i++) {
                 spawnVoxelFish(true);
             }
 
             // --- 5B. SISTEM 19 KELOMPOK NPC MAKANAN LAUT DALAM (1.900 POPULASI + OBJECT POOLING) ---
-            const translucentMatCache = new Map();
-            function getTranslucentVoxelMat(colorHex, opacity = 0.55) {
-                const key = `${colorHex}_${opacity}`;
-                if (!translucentMatCache.has(key)) {
-                    translucentMatCache.set(key, new THREE.MeshLambertMaterial({
-                        color: colorHex,
-                        transparent: true,
-                        opacity: opacity
-                    }));
-                }
-                return translucentMatCache.get(key);
-            }
-
-            function addTranslucentVoxel(parent, w, h, d, x, y, z, colorHex, opacity = 0.55) {
-                const mesh = new THREE.Mesh(getBoxGeo(w, h, d), getTranslucentVoxelMat(colorHex, opacity));
-                mesh.position.set(x, y, z);
-                parent.add(mesh);
-                return mesh;
-            }
-
             const NPC_SPECIES_DEFS = [
-                // ZONA 100-200 METER (6 jenis x 100 = 600 NPC)
-                { id: 'gindara', minDepth: 100, maxDepth: 200, speed: 9.5, behavior: 'school', burstColor: '#94a3b8', points: 1, stamina: 24, radius: 4.8 },
-                { id: 'kerapu', minDepth: 100, maxDepth: 200, speed: 4.8, behavior: 'cruiser', burstColor: '#b45309', points: 1, stamina: 26, radius: 5.0 },
-                { id: 'bigeye', minDepth: 100, maxDepth: 200, speed: 6.5, behavior: 'school', burstColor: '#ef4444', points: 1, stamina: 22, radius: 4.6 },
-                { id: 'todak', minDepth: 100, maxDepth: 200, speed: 13.5, behavior: 'dart', burstColor: '#38bdf8', points: 2, stamina: 28, radius: 5.2 },
-                { id: 'gurita', minDepth: 100, maxDepth: 200, speed: 5.5, behavior: 'jet', burstColor: '#c026d3', points: 2, stamina: 28, radius: 5.0 },
-                { id: 'cumi_besar', minDepth: 100, maxDepth: 200, speed: 10.5, behavior: 'jet', burstColor: '#f43f5e', points: 2, stamina: 28, radius: 5.2 },
+                // ZONA 100-200 METER (6 spesies x 100 = 600 NPC)
+                { id: 'gindara', minDepth: 100, maxDepth: 200, speed: 9.5, sizeTier: 2, isPredator: false, behavior: 'school', burstColor: '#94a3b8', points: 1, stamina: 24, radius: 4.8 },
+                { id: 'kerapu', minDepth: 100, maxDepth: 200, speed: 5.4, sizeTier: 3, isPredator: true, huntCooldownMax: 4.5, behavior: 'cruiser', burstColor: '#b45309', points: 1, stamina: 26, radius: 5.0 },
+                { id: 'bigeye', minDepth: 100, maxDepth: 200, speed: 6.5, sizeTier: 1, isPredator: false, behavior: 'school', burstColor: '#ef4444', points: 1, stamina: 22, radius: 4.6 },
+                { id: 'todak', minDepth: 100, maxDepth: 200, speed: 13.5, sizeTier: 3, isPredator: true, huntCooldownMax: 3.5, behavior: 'dart', burstColor: '#38bdf8', points: 2, stamina: 28, radius: 5.2 },
+                { id: 'gurita', minDepth: 100, maxDepth: 200, speed: 5.5, sizeTier: 2, isPredator: false, behavior: 'jet', burstColor: '#c026d3', points: 2, stamina: 28, radius: 5.0 },
+                { id: 'cumi_besar', minDepth: 100, maxDepth: 200, speed: 10.5, sizeTier: 2, isPredator: false, behavior: 'jet', burstColor: '#f43f5e', points: 2, stamina: 28, radius: 5.2 },
 
-                // ZONA 200-350 METER (6 jenis x 100 = 600 NPC)
-                { id: 'lentera', minDepth: 200, maxDepth: 350, speed: 6.0, behavior: 'school', burstColor: '#fde047', points: 1, stamina: 22, radius: 4.5 },
-                { id: 'fangtooth', minDepth: 200, maxDepth: 350, speed: 5.8, behavior: 'cruiser', burstColor: '#475569', points: 2, stamina: 25, radius: 4.8 },
-                { id: 'viper', minDepth: 200, maxDepth: 350, speed: 7.8, behavior: 'slither', burstColor: '#64748b', points: 2, stamina: 26, radius: 5.0 },
-                { id: 'naga_laut', minDepth: 200, maxDepth: 350, speed: 7.2, behavior: 'slither', burstColor: '#334155', points: 2, stamina: 28, radius: 5.0 },
-                { id: 'cumi_dalam_mid', minDepth: 200, maxDepth: 350, speed: 9.0, behavior: 'jet', burstColor: '#e11d48', points: 2, stamina: 25, radius: 4.8 },
-                { id: 'udang_dalam_mid', minDepth: 200, maxDepth: 350, speed: 6.4, behavior: 'hop', burstColor: '#fb7185', points: 1, stamina: 22, radius: 4.5 },
+                // ZONA 200-350 METER (6 spesies x 100 = 600 NPC)
+                { id: 'lentera', minDepth: 200, maxDepth: 350, speed: 6.2, sizeTier: 1, isPredator: false, behavior: 'school', burstColor: '#fde047', points: 1, stamina: 22, radius: 4.5 },
+                { id: 'fangtooth', minDepth: 200, maxDepth: 350, speed: 6.4, sizeTier: 3, isPredator: true, huntCooldownMax: 4.0, behavior: 'cruiser', burstColor: '#475569', points: 2, stamina: 25, radius: 4.8 },
+                { id: 'viper', minDepth: 200, maxDepth: 350, speed: 7.8, sizeTier: 2, isPredator: false, behavior: 'slither', burstColor: '#64748b', points: 2, stamina: 26, radius: 5.0 },
+                { id: 'naga_laut', minDepth: 200, maxDepth: 350, speed: 8.2, sizeTier: 3, isPredator: true, huntCooldownMax: 4.0, behavior: 'slither', burstColor: '#334155', points: 2, stamina: 28, radius: 5.0 },
+                { id: 'cumi_dalam_mid', minDepth: 200, maxDepth: 350, speed: 9.0, sizeTier: 2, isPredator: false, behavior: 'jet', burstColor: '#e11d48', points: 2, stamina: 25, radius: 4.8 },
+                { id: 'udang_dalam_mid', minDepth: 200, maxDepth: 350, speed: 6.4, sizeTier: 1, isPredator: false, behavior: 'hop', burstColor: '#fb7185', points: 1, stamina: 22, radius: 4.5 },
 
-                // ZONA 350-500 METER (7 jenis x 100 = 700 NPC)
-                { id: 'anglerfish', minDepth: 350, maxDepth: 500, speed: 4.5, behavior: 'cruiser', burstColor: '#facc15', points: 3, stamina: 32, radius: 5.2 },
-                { id: 'barreleye', minDepth: 350, maxDepth: 500, speed: 4.6, behavior: 'cruiser', burstColor: '#2dd4bf', points: 2, stamina: 26, radius: 4.7 },
-                { id: 'tripod', minDepth: 350, maxDepth: 500, speed: 3.4, behavior: 'benthic_hover', burstColor: '#cbd5e1', points: 2, stamina: 25, radius: 4.8 },
-                { id: 'rattail', minDepth: 350, maxDepth: 500, speed: 5.4, behavior: 'benthic_slither', burstColor: '#94a3b8', points: 2, stamina: 26, radius: 5.0 },
-                { id: 'kepiting_dalam', minDepth: 350, maxDepth: 500, speed: 3.6, behavior: 'crab_walk', burstColor: '#fb923c', points: 2, stamina: 28, radius: 5.0 },
-                { id: 'udang_dalam_deep', minDepth: 350, maxDepth: 500, speed: 6.2, behavior: 'hop', burstColor: '#f43f5e', points: 1, stamina: 22, radius: 4.5 },
-                { id: 'cumi_dalam_deep', minDepth: 350, maxDepth: 500, speed: 8.6, behavior: 'jet', burstColor: '#a21caf', points: 2, stamina: 26, radius: 4.8 }
+                // ZONA 350-500 METER (7 spesies x 100 = 700 NPC)
+                { id: 'anglerfish', minDepth: 350, maxDepth: 500, speed: 5.2, sizeTier: 3, isPredator: true, huntCooldownMax: 4.5, behavior: 'cruiser', burstColor: '#facc15', points: 3, stamina: 32, radius: 5.2 },
+                { id: 'barreleye', minDepth: 350, maxDepth: 500, speed: 4.6, sizeTier: 1, isPredator: false, behavior: 'cruiser', burstColor: '#2dd4bf', points: 2, stamina: 26, radius: 4.7 },
+                { id: 'tripod', minDepth: 350, maxDepth: 500, speed: 3.4, sizeTier: 1, isPredator: false, behavior: 'benthic_hover', burstColor: '#cbd5e1', points: 2, stamina: 25, radius: 4.8 },
+                { id: 'rattail', minDepth: 350, maxDepth: 500, speed: 5.4, sizeTier: 2, isPredator: false, behavior: 'benthic_slither', burstColor: '#94a3b8', points: 2, stamina: 26, radius: 5.0 },
+                { id: 'kepiting_dalam', minDepth: 350, maxDepth: 500, speed: 3.6, sizeTier: 2, isPredator: false, behavior: 'crab_walk', burstColor: '#fb923c', points: 2, stamina: 28, radius: 5.0 },
+                { id: 'udang_dalam_deep', minDepth: 350, maxDepth: 500, speed: 6.2, sizeTier: 1, isPredator: false, behavior: 'hop', burstColor: '#f43f5e', points: 1, stamina: 22, radius: 4.5 },
+                { id: 'cumi_dalam_deep', minDepth: 350, maxDepth: 500, speed: 8.6, sizeTier: 2, isPredator: false, behavior: 'jet', burstColor: '#a21caf', points: 2, stamina: 26, radius: 4.8 }
             ];
 
             function buildSpeciesVoxelMesh(speciesId) {
@@ -1441,7 +1630,6 @@
                     case 'bigeye': {
                         addVoxel(root, 0.9, 1.15, 1.55, 0, 0, 0, '#dc2626');
                         addVoxel(root, 0.75, 0.9, 0.6, 0, 0, 0.95, '#ef4444');
-                        // Mata voxel besar menonjol
                         addVoxel(root, 0.96, 0.52, 0.52, 0, 0.16, 0.95, '#fef08a');
                         addVoxel(root, 1.02, 0.28, 0.28, 0, 0.16, 0.98, '#0f172a');
                         const tail = new THREE.Group();
@@ -1455,7 +1643,6 @@
                         addVoxel(root, 0.85, 0.95, 2.5, 0, 0, -0.2, '#0284c7');
                         addVoxel(root, 0.7, 0.4, 2.3, 0, -0.35, -0.2, '#f8fafc');
                         addVoxel(root, 0.24, 1.1, 0.65, 0, 0.85, 0.1, '#0369a1');
-                        // Moncong pedang panjang
                         addVoxel(root, 0.22, 0.22, 2.1, 0, 0.05, 1.95, '#cbd5e1');
                         addVoxel(root, 0.88, 0.26, 0.26, 0, 0.18, 0.85, '#0f172a');
                         const tail = new THREE.Group();
@@ -1498,7 +1685,6 @@
                     case 'lentera': {
                         addVoxel(root, 0.65, 0.72, 1.25, 0, 0, 0, '#1e3a8a');
                         addVoxel(root, 0.72, 0.28, 0.28, 0, 0.14, 0.42, '#fde047');
-                        // Bintik cahaya bioluminesensi
                         addVoxel(root, 0.72, 0.16, 0.16, 0, -0.15, 0.2, '#38bdf8');
                         addVoxel(root, 0.72, 0.16, 0.16, 0, -0.15, -0.15, '#fde047');
                         addVoxel(root, 0.72, 0.16, 0.16, 0, -0.15, -0.45, '#38bdf8');
@@ -1512,7 +1698,6 @@
                     case 'fangtooth': {
                         addVoxel(root, 1.2, 1.25, 1.55, 0, 0, 0.1, '#1e293b');
                         addVoxel(root, 1.0, 0.35, 0.85, 0, -0.45, 0.55, '#334155');
-                        // Gigi taring voxel menonjol
                         addVoxel(root, 0.16, 0.38, 0.16, -0.32, -0.22, 0.88, '#ffffff');
                         addVoxel(root, 0.16, 0.38, 0.16,  0.32, -0.22, 0.88, '#ffffff');
                         addVoxel(root, 1.24, 0.32, 0.32, 0, 0.25, 0.55, '#94a3b8');
@@ -1543,7 +1728,6 @@
                     }
                     case 'naga_laut': {
                         addVoxel(root, 0.72, 0.75, 1.15, 0, 0, 1.0, '#18181b');
-                        // Sungut dagu bercahaya
                         addVoxel(root, 0.14, 0.55, 0.14, 0, -0.55, 1.35, '#27272a');
                         addVoxel(root, 0.28, 0.28, 0.28, 0, -0.85, 1.35, '#f43f5e');
                         addVoxel(root, 0.76, 0.22, 0.22, 0, 0.18, 1.25, '#facc15');
@@ -1583,7 +1767,6 @@
                         addVoxel(root, 0.48, 0.52, 0.95, 0, 0.08, 0.25, shrimpCol);
                         addVoxel(root, 0.42, 0.44, 0.75, 0, -0.08, -0.45, '#dc2626');
                         addVoxel(root, 0.55, 0.16, 0.45, 0, -0.18, -0.95, shrimpCol);
-                        // Antena panjang
                         addVoxel(root, 0.08, 0.08, 1.35, -0.18, 0.18, 1.25, '#fecdd3');
                         addVoxel(root, 0.08, 0.08, 1.35,  0.18, 0.18, 1.25, '#fecdd3');
                         break;
@@ -1591,7 +1774,6 @@
                     case 'anglerfish': {
                         addVoxel(root, 1.45, 1.45, 1.55, 0, 0, 0, '#292524');
                         addVoxel(root, 1.25, 0.45, 0.95, 0, -0.5, 0.45, '#44403c');
-                        // Gigi tajam & lentera ilicium
                         addVoxel(root, 0.14, 0.28, 0.14, -0.35, -0.25, 0.85, '#ffffff');
                         addVoxel(root, 0.14, 0.28, 0.14,  0.35, -0.25, 0.85, '#ffffff');
                         addVoxel(root, 0.14, 0.75, 0.14, 0, 0.95, 0.55, '#57534e');
@@ -1606,7 +1788,6 @@
                     }
                     case 'barreleye': {
                         addVoxel(root, 0.88, 0.88, 1.45, 0, -0.1, -0.15, '#1e293b');
-                        // Kubah kepala transparan & mata hijau di dalamnya
                         addTranslucentVoxel(root, 0.86, 0.75, 0.88, 0, 0.42, 0.52, '#5eead4', 0.52);
                         addVoxel(root, 0.24, 0.32, 0.24, -0.2, 0.36, 0.52, '#22c55e');
                         addVoxel(root, 0.24, 0.32, 0.24,  0.2, 0.36, 0.52, '#22c55e');
@@ -1619,7 +1800,6 @@
                     }
                     case 'tripod': {
                         addVoxel(root, 0.68, 0.72, 1.45, 0, 0.9, 0.1, '#cbd5e1');
-                        // 3 Kaki penyangga panjang ke bawah
                         addVoxel(root, 0.12, 1.35, 0.12, -0.35, 0.15, 0.35, '#e2e8f0');
                         addVoxel(root, 0.12, 1.35, 0.12,  0.35, 0.15, 0.35, '#e2e8f0');
                         addVoxel(root, 0.14, 1.45, 0.14, 0, 0.1, -0.95, '#94a3b8');
@@ -1641,7 +1821,6 @@
                         break;
                     }
                     case 'kepiting_dalam': {
-                        // Karapas lebar + capit + kaki voxel
                         addVoxel(root, 1.45, 0.48, 1.15, 0, 0.35, 0, '#fb923c');
                         addVoxel(root, 0.45, 0.35, 0.55, -0.75, 0.32, 0.72, '#ea580c');
                         addVoxel(root, 0.45, 0.35, 0.55,  0.75, 0.32, 0.72, '#ea580c');
@@ -1667,7 +1846,7 @@
                 return { root, parts };
             }
 
-            // Object Pool per Spesies (Hanya membuat mesh 3D saat NPC berada dalam radius aktif)
+            // Object Pool per Spesies untuk 1.900 NPC
             const speciesMeshPools = new Map();
             NPC_SPECIES_DEFS.forEach((def) => speciesMeshPools.set(def.id, []));
 
@@ -1693,8 +1872,9 @@
             // Inisialisasi 1.900 Entitas NPC (19 jenis x 10 segmen 100m x 10 ekor = 1.900 ekor)
             const deepSeaNPCs = [];
             const activeDeepSeaNPCs = [];
-            const NPC_ACTIVE_RADIUS = 105;
-            const NPC_DESPAWN_RADIUS = 122;
+            const MAX_ACTIVE_DEEP_MESHES = 180; // Batas populasi aktif 3D agar FPS tetap stabil
+            const NPC_ACTIVE_RADIUS = 115;
+            const NPC_DESPAWN_RADIUS = 132;
 
             function sampleNpcPositionInSegment(def, segIndex) {
                 const segMinX = -HALF_MAP + segIndex * 100;
@@ -1736,12 +1916,311 @@
                             currentSpeed: def.speed,
                             phase: Math.random() * Math.PI * 2,
                             turnTimer: 1 + Math.random() * 3,
-                            turnBias: (Math.random() - 0.5) * 1.4,
+                            huntCooldown: Math.random() * 2,
                             alive: true,
                             respawnTimer: 0,
                             activeMesh: null
                         });
                     }
+                }
+            });
+
+            // --- 5C. 10 SPESIES NPC BARU (TOTAL 90 NPC TAMBAHAN) ---
+            const NEW_SPECIES_DEFS = [
+                { id: 'orca', name: 'Paus Orca', minDepth: 0, maxDepth: 300, pop: 4, points: 6, stamina: 35, ai: 'orca_pack', predator: true, neutral: false, preyTier: 'fish', speed: 13.0, burstColor: '#0f172a', radius: 6.2 },
+                { id: 'hammerhead', name: 'Hiu Martil', minDepth: 0, maxDepth: 300, pop: 8, points: 4, stamina: 28, ai: 'hammerhead_sweep', predator: true, neutral: false, preyTier: 'small_fish', speed: 10.5, burstColor: '#64748b', radius: 4.4 },
+                { id: 'great_white', name: 'Hiu Putih Besar', minDepth: 0, maxDepth: 500, pop: 4, points: 6, stamina: 35, ai: 'great_white_patrol', predator: true, neutral: false, preyTier: 'fish', speed: 11.8, burstColor: '#475569', radius: 5.5 },
+                { id: 'sperm_whale', name: 'Paus Sperma', minDepth: 100, maxDepth: 500, pop: 2, points: 8, stamina: 45, ai: 'sperm_squid', predator: true, neutral: false, preyTier: 'squid', speed: 8.2, burstColor: '#334155', radius: 8.4 },
+                { id: 'giant_squid', name: 'Gurita Raksasa', minDepth: 50, maxDepth: 300, pop: 8, points: 5, stamina: 30, ai: 'octopus_grab', predator: true, neutral: false, preyTier: 'small_fish', speed: 6.2, burstColor: '#b91c1c', radius: 4.8 },
+                { id: 'manta', name: 'Pari Manta Raksasa', minDepth: 0, maxDepth: 500, pop: 6, points: 4, stamina: 30, ai: 'manta_glide', predator: false, neutral: true, preyTier: 'none', speed: 7.4, burstColor: '#34d399', radius: 5.8 },
+                { id: 'barracuda', name: 'Ikan Barakuda', minDepth: 0, maxDepth: 100, pop: 20, points: 2, stamina: 22, ai: 'barracuda_dash', predator: true, neutral: false, preyTier: 'small_fish', speed: 16.5, burstColor: '#94a3b8', radius: 3.1 },
+                { id: 'grouper', name: 'Kerapu Raksasa', minDepth: 0, maxDepth: 100, pop: 12, points: 3, stamina: 26, ai: 'grouper_ambush', predator: true, neutral: false, preyTier: 'small_fish', speed: 5.2, burstColor: '#78350f', radius: 3.6 },
+                { id: 'wahoo', name: 'Ikan Wahoo', minDepth: 0, maxDepth: 200, pop: 20, points: 2, stamina: 24, ai: 'wahoo_sprint', predator: true, neutral: false, preyTier: 'small_fish', speed: 20.0, burstColor: '#0284c7', radius: 3.2 },
+                { id: 'thresher', name: 'Hiu Tikus Laut', minDepth: 0, maxDepth: 500, pop: 6, points: 5, stamina: 30, ai: 'thresher_whip', predator: true, neutral: false, preyTier: 'small_fish', speed: 10.4, burstColor: '#526071', radius: 4.6 }
+            ];
+
+            // Seluruh model baru menghadap +Z dengan skala & anatomi voxel proporsional
+            function buildNewSpeciesVoxelMesh(def) {
+                const g = new THREE.Group();
+                const tail = new THREE.Group();
+                const midBody = new THREE.Group();
+                const arms = [];
+
+                if (def.id === 'orca') {
+                    // Paus Orca (~8.5m): Badan hitam-putih masif, sirip punggung tegak tinggi, ekor horizontal (fluke)
+                    addVoxel(g, 2.7, 2.2, 5.2, 0, 0.25, 1.4, '#0f172a');
+                    addVoxel(g, 2.3, 1.7, 2.4, 0, 0.15, 4.4, '#0f172a'); // Kepala tumpul khas orca
+                    addVoxel(g, 2.35, 0.78, 6.2, 0, -0.72, 1.3, '#f8fafc'); // Perut & dagu putih
+                    addVoxel(g, 1.4, 0.65, 1.4, 0, 1.32, 0.2, '#cbd5e1'); // Bercak pelana abu-abu
+                    addVoxel(g, 0.22, 0.68, 1.35, 1.38, 0.58, 3.6, '#f8fafc'); // Bercak mata putih kanan
+                    addVoxel(g, 0.22, 0.68, 1.35, -1.38, 0.58, 3.6, '#f8fafc'); // Bercak mata putih kiri
+                    addVoxel(g, 0.36, 3.1, 1.25, 0, 2.55, 1.1, '#0f172a'); // Sirip punggung tinggi tegak
+                    const lf = addVoxel(g, 2.6, 0.28, 1.7, -2.3, -0.55, 2.2, '#0f172a');
+                    lf.rotation.z = 0.25;
+                    const rf = addVoxel(g, 2.6, 0.28, 1.7, 2.3, -0.55, 2.2, '#0f172a');
+                    rf.rotation.z = -0.25;
+
+                    midBody.position.set(0, 0.15, -1.2);
+                    addVoxel(midBody, 2.0, 1.65, 2.8, 0, 0, -1.4, '#0f172a');
+                    addVoxel(midBody, 1.6, 0.55, 2.2, 0, -0.68, -1.2, '#f8fafc');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0, -2.8);
+                    addVoxel(tail, 1.1, 0.95, 1.5, 0, 0, -0.75, '#0f172a');
+                    addVoxel(tail, 4.2, 0.32, 1.55, 0, 0, -1.75, '#0f172a'); // Ekor horizontal paus
+                    midBody.add(tail);
+                } else if (def.id === 'hammerhead') {
+                    // Hiu Martil (~5m): Kepala T-bar lebar (cephalofoil) dengan mata di kedua ujung
+                    addVoxel(g, 1.75, 1.15, 3.8, 0, 0.15, 0.6, '#64748b');
+                    addVoxel(g, 1.5, 0.5, 3.6, 0, -0.48, 0.6, '#f1f5f9');
+                    addVoxel(g, 1.35, 0.75, 1.2, 0, 0.12, 2.8, '#64748b');
+                    addVoxel(g, 4.4, 0.44, 0.92, 0, 0.14, 3.45, '#64748b'); // Kepala martil lebar
+                    addVoxel(g, 4.1, 0.24, 0.82, 0, -0.14, 3.45, '#e2e8f0');
+                    addVoxel(g, 0.26, 0.32, 0.32, 2.22, 0.16, 3.45, '#0f172a'); // Mata kanan di ujung martil
+                    addVoxel(g, 0.26, 0.32, 0.32, -2.22, 0.16, 3.45, '#0f172a'); // Mata kiri di ujung martil
+                    addVoxel(g, 0.26, 1.85, 1.05, 0, 1.45, 0.5, '#475569');
+                    const lf = addVoxel(g, 1.85, 0.2, 0.95, -1.65, -0.35, 1.2, '#475569');
+                    lf.rotation.z = 0.22;
+                    const rf = addVoxel(g, 1.85, 0.2, 0.95, 1.65, -0.35, 1.2, '#475569');
+                    rf.rotation.z = -0.22;
+
+                    midBody.position.set(0, 0.08, -1.3);
+                    addVoxel(midBody, 1.25, 0.88, 2.1, 0, 0, -1.05, '#64748b');
+                    addVoxel(midBody, 1.05, 0.38, 2.0, 0, -0.42, -1.05, '#e2e8f0');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.05, -2.1);
+                    addVoxel(tail, 0.22, 2.2, 0.65, 0, 0.65, -0.55, '#475569');
+                    addVoxel(tail, 0.2, 0.95, 0.45, 0, -0.45, -0.4, '#64748b');
+                    midBody.add(tail);
+                } else if (def.id === 'great_white') {
+                    // Hiu Putih Besar (~6.8m): Tubuh kekar torpedo, moncong kerucut tajam, perut putih bersih
+                    addVoxel(g, 2.45, 1.85, 4.6, 0, 0.25, 0.8, '#475569');
+                    addVoxel(g, 2.15, 0.78, 4.4, 0, -0.68, 0.8, '#f8fafc');
+                    addVoxel(g, 1.75, 1.25, 1.7, 0, 0.18, 3.6, '#475569');
+                    addVoxel(g, 1.15, 0.82, 1.1, 0, 0.15, 4.7, '#64748b'); // Moncong kerucut
+                    addVoxel(g, 1.45, 0.38, 1.3, 0, -0.42, 3.5, '#f8fafc');
+                    addVoxel(g, 0.34, 2.2, 1.35, 0, 1.85, 0.5, '#334155');
+                    const lf = addVoxel(g, 2.4, 0.24, 1.25, -2.15, -0.45, 1.4, '#334155');
+                    lf.rotation.z = 0.24;
+                    const rf = addVoxel(g, 2.4, 0.24, 1.25, 2.15, -0.45, 1.4, '#334155');
+                    rf.rotation.z = -0.24;
+
+                    midBody.position.set(0, 0.1, -1.5);
+                    addVoxel(midBody, 1.65, 1.25, 2.4, 0, 0, -1.2, '#475569');
+                    addVoxel(midBody, 1.4, 0.52, 2.3, 0, -0.52, -1.2, '#f8fafc');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.08, -2.4);
+                    addVoxel(tail, 0.26, 2.45, 0.82, 0, 0.45, -0.55, '#334155');
+                    addVoxel(tail, 0.24, 1.55, 0.65, 0, -0.55, -0.45, '#475569');
+                    midBody.add(tail);
+                } else if (def.id === 'sperm_whale') {
+                    // Paus Sperma (~13.5m raksasa!): Kepala kotak besar (40% panjang tubuh), rahang bawah ramping
+                    addVoxel(g, 3.3, 3.1, 6.4, 0, 0.45, 4.2, '#334155'); // Kepala kotak spermaceti masif
+                    addVoxel(g, 2.9, 2.6, 1.2, 0, 0.4, 7.6, '#475569'); // Dahi rata vertikal khas paus sperma
+                    addVoxel(g, 1.15, 0.55, 4.6, 0, -1.15, 4.0, '#94a3b8'); // Rahang bawah ramping
+                    addVoxel(g, 3.1, 2.5, 4.8, 0, 0.3, -1.2, '#334155');
+                    addVoxel(g, 0.75, 0.75, 1.6, 0, 1.75, -1.8, '#1e293b'); // Punuk punggung khas
+                    const lf = addVoxel(g, 2.1, 0.32, 1.5, -2.2, -0.65, 1.4, '#1e293b');
+                    lf.rotation.z = 0.28;
+                    const rf = addVoxel(g, 2.1, 0.32, 1.5, 2.2, -0.65, 1.4, '#1e293b');
+                    rf.rotation.z = -0.28;
+
+                    midBody.position.set(0, 0.15, -3.6);
+                    addVoxel(midBody, 2.1, 1.75, 3.4, 0, 0, -1.7, '#334155');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.1, -3.4);
+                    addVoxel(tail, 1.25, 1.05, 1.8, 0, 0, -0.9, '#1e293b');
+                    addVoxel(tail, 5.2, 0.38, 1.9, 0, 0, -2.1, '#1e293b'); // Ekor fluke raksasa
+                    midBody.add(tail);
+                } else if (def.id === 'giant_squid') {
+                    // Gurita Raksasa (~6m): Mantel bulat besar + 8 lengan bersegmen 2-ruas
+                    addVoxel(g, 2.1, 1.9, 2.6, 0, 0.35, -1.6, '#b91c1c');
+                    addVoxel(g, 1.75, 1.55, 1.4, 0, 0.25, -3.2, '#991b1b');
+                    addVoxel(g, 2.2, 0.45, 0.45, 0, 0.3, -0.2, '#fef08a');
+                    addVoxel(g, 2.28, 0.24, 0.24, 0, 0.3, -0.18, '#0f172a');
+
+                    for (let t = 0; t < 8; t++) {
+                        const ang = (t / 8) * Math.PI * 2;
+                        const arm = new THREE.Group();
+                        arm.position.set(Math.cos(ang) * 0.72, Math.sin(ang) * 0.65 + 0.1, -0.2);
+                        addVoxel(arm, 0.34, 0.34, 2.2, 0, 0, 1.1, '#dc2626');
+                        const tip = new THREE.Group();
+                        tip.position.set(0, 0, 2.2);
+                        addVoxel(tip, 0.22, 0.22, 2.1, 0, 0, 1.05, '#ef4444');
+                        arm.add(tip);
+                        g.add(arm);
+                        arms.push({ base: arm, tip: tip, ang: ang });
+                    }
+                    g.add(tail);
+                } else if (def.id === 'manta') {
+                    // Pari Manta Raksasa (lebar bentang sayap ~7.8m): Pipih lebar dengan tanduk cephalic & sayap berengsel ganda
+                    addVoxel(g, 2.2, 0.55, 3.2, 0, 0.12, 0, '#0f172a');
+                    addVoxel(g, 1.9, 0.26, 2.8, 0, -0.22, 0, '#f8fafc');
+                    addVoxel(g, 0.28, 0.32, 1.15, -0.82, -0.05, 1.95, '#1e293b');
+                    addVoxel(g, 0.28, 0.32, 1.15,  0.82, -0.05, 1.95, '#1e293b');
+
+                    const lw = new THREE.Group();
+                    lw.position.set(-1.1, 0.08, 0.2);
+                    addVoxel(lw, 2.2, 0.24, 2.4, -1.1, 0, -0.15, '#1e293b');
+                    const lwTip = new THREE.Group();
+                    lwTip.position.set(-2.2, 0, -0.2);
+                    addVoxel(lwTip, 2.1, 0.18, 1.35, -1.05, 0, -0.25, '#334155');
+                    lw.add(lwTip);
+
+                    const rw = new THREE.Group();
+                    rw.position.set(1.1, 0.08, 0.2);
+                    addVoxel(rw, 2.2, 0.24, 2.4, 1.1, 0, -0.15, '#1e293b');
+                    const rwTip = new THREE.Group();
+                    rwTip.position.set(2.2, 0, -0.2);
+                    addVoxel(rwTip, 2.1, 0.18, 1.35, 1.05, 0, -0.25, '#334155');
+                    rw.add(rwTip);
+
+                    g.add(lw, rw);
+                    g.userData.leftWing = lw;
+                    g.userData.rightWing = rw;
+                    g.userData.leftWingTip = lwTip;
+                    g.userData.rightWingTip = rwTip;
+
+                    tail.position.set(0, 0.05, -1.6);
+                    addVoxel(tail, 0.12, 0.12, 3.2, 0, 0, -1.6, '#0f172a');
+                    g.add(tail);
+                } else if (def.id === 'barracuda') {
+                    // Ikan Barakuda (~2.2m): Ramping seperti tombak perak, rahang bawah menonjol
+                    addVoxel(g, 0.56, 0.62, 2.6, 0, 0.05, 0.4, '#94a3b8');
+                    addVoxel(g, 0.48, 0.26, 2.5, 0, -0.26, 0.4, '#f1f5f9');
+                    addVoxel(g, 0.42, 0.42, 1.15, 0, 0.04, 2.1, '#64748b');
+                    addVoxel(g, 0.38, 0.18, 1.3, 0, -0.16, 2.22, '#cbd5e1');
+                    addVoxel(g, 0.58, 0.22, 0.22, 0, 0.15, 1.75, '#fef08a');
+                    addVoxel(g, 0.14, 0.55, 0.45, 0, 0.55, -0.3, '#475569');
+
+                    midBody.position.set(0, 0.04, -0.9);
+                    addVoxel(midBody, 0.42, 0.46, 1.25, 0, 0, -0.62, '#94a3b8');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.04, -1.25);
+                    addVoxel(tail, 0.12, 1.15, 0.48, 0, 0, -0.25, '#334155');
+                    midBody.add(tail);
+                } else if (def.id === 'grouper') {
+                    // Kerapu Raksasa (~2.8m): Tubuh lebar, tebal, berat & rahang besar
+                    addVoxel(g, 2.1, 1.85, 2.5, 0, 0.15, 0.4, '#78350f');
+                    addVoxel(g, 1.85, 0.62, 2.3, 0, -0.68, 0.4, '#d97706');
+                    addVoxel(g, 2.16, 0.45, 0.45, 0, 0.35, 0.7, '#b45309');
+                    addVoxel(g, 2.16, 0.45, 0.45, 0, -0.15, -0.1, '#92400e');
+                    addVoxel(g, 1.75, 1.45, 1.1, 0, 0.05, 1.95, '#78350f');
+                    addVoxel(g, 1.82, 0.36, 0.36, 0, 0.32, 2.05, '#fef08a');
+                    addVoxel(g, 0.3, 0.85, 2.1, 0, 1.25, 0.1, '#92400e');
+                    const lf = addVoxel(g, 1.25, 0.25, 0.95, -1.45, -0.45, 0.8, '#92400e');
+                    lf.rotation.z = 0.2;
+                    const rf = addVoxel(g, 1.25, 0.25, 0.95, 1.45, -0.45, 0.8, '#92400e');
+                    rf.rotation.z = -0.2;
+
+                    tail.position.set(0, 0.1, -0.85);
+                    addVoxel(tail, 0.26, 1.65, 0.68, 0, 0, -0.35, '#78350f');
+                    g.add(tail);
+                } else if (def.id === 'wahoo') {
+                    // Ikan Wahoo (~2.4m): Hidrodinamis ramping bergaris vertikal biru-perak
+                    addVoxel(g, 0.64, 0.72, 2.6, 0, 0.06, 0.4, '#0284c7');
+                    addVoxel(g, 0.56, 0.32, 2.5, 0, -0.28, 0.4, '#f8fafc');
+                    for (let b = -0.4; b <= 1.2; b += 0.4) {
+                        addVoxel(g, 0.68, 0.52, 0.14, 0, 0.08, b, '#bae6fd');
+                    }
+                    addVoxel(g, 0.42, 0.46, 1.25, 0, 0.04, 2.15, '#0369a1');
+
+                    midBody.position.set(0, 0.05, -0.9);
+                    addVoxel(midBody, 0.44, 0.48, 1.25, 0, 0, -0.62, '#0284c7');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.05, -1.25);
+                    addVoxel(tail, 0.12, 1.35, 0.44, 0, 0, -0.22, '#0369a1');
+                    midBody.add(tail);
+                } else if (def.id === 'thresher') {
+                    // Hiu Tikus Laut (~5.8m total dengan ekor cambuk ekstra panjang)
+                    addVoxel(g, 1.45, 1.15, 2.8, 0, 0.15, 1.2, '#475569');
+                    addVoxel(g, 1.25, 0.48, 2.6, 0, -0.42, 1.2, '#f1f5f9');
+                    addVoxel(g, 0.95, 0.75, 0.95, 0, 0.12, 2.9, '#64748b');
+                    addVoxel(g, 1.05, 0.34, 0.34, 0, 0.22, 2.8, '#0f172a');
+                    addVoxel(g, 0.22, 1.25, 0.8, 0, 1.05, 1.0, '#334155');
+                    const lf = addVoxel(g, 1.95, 0.2, 0.9, -1.55, -0.35, 1.6, '#334155');
+                    lf.rotation.z = 0.24;
+                    const rf = addVoxel(g, 1.95, 0.2, 0.9, 1.55, -0.35, 1.6, '#334155');
+                    rf.rotation.z = -0.24;
+
+                    midBody.position.set(0, 0.1, -0.2);
+                    addVoxel(midBody, 0.95, 0.78, 1.6, 0, 0, -0.8, '#475569');
+                    g.add(midBody);
+
+                    tail.position.set(0, 0.1, -1.6);
+                    addVoxel(tail, 0.18, 1.6, 0.52, 0, 0.75, -0.75, '#334155');
+                    addVoxel(tail, 0.15, 1.8, 0.44, 0, 2.15, -1.55, '#475569');
+                    addVoxel(tail, 0.12, 1.7, 0.36, 0, 3.45, -2.35, '#334155');
+                    addVoxel(tail, 0.16, 0.75, 0.42, 0, -0.35, -0.35, '#64748b');
+                    midBody.add(tail);
+                }
+
+                g.userData.midBody = midBody;
+                g.userData.tailPivot = tail;
+                g.userData.arms = arms;
+                return g;
+            }
+
+            const newSpeciesNPCs = [];
+
+            function sampleNewSpeciesPosition(def, existingList) {
+                for (let attempt = 0; attempt < 25; attempt++) {
+                    const x = (Math.random() - 0.5) * (MAP_SIZE - 90);
+                    const z = (Math.random() - 0.5) * (MAP_SIZE - 90);
+                    const floorY = getSeabedY(x, z);
+                    const minAllowedY = Math.max(floorY + 4.0, -def.maxDepth);
+                    const maxAllowedY = Math.max(minAllowedY + 0.5, -Math.max(1.2, def.minDepth));
+                    const y = minAllowedY + Math.random() * Math.max(0.5, maxAllowedY - minAllowedY);
+
+                    let tooClose = false;
+                    for (let i = 0; i < existingList.length; i++) {
+                        const o = existingList[i];
+                        if (Math.hypot(o.x - x, o.y - y, o.z - z) < 12) {
+                            tooClose = true;
+                            break;
+                        }
+                    }
+                    if (!tooClose) return { x, y, z };
+                }
+                const x = (Math.random() - 0.5) * (MAP_SIZE - 90);
+                const z = (Math.random() - 0.5) * (MAP_SIZE - 90);
+                const floorY = getSeabedY(x, z);
+                const y = Math.max(floorY + 4, -(def.minDepth + Math.random() * (def.maxDepth - def.minDepth)));
+                return { x, y, z };
+            }
+
+            NEW_SPECIES_DEFS.forEach((def, spIdx) => {
+                for (let i = 0; i < def.pop; i++) {
+                    const pos = sampleNewSpeciesPosition(def, newSpeciesNPCs);
+                    const yaw = Math.random() * Math.PI * 2;
+                    const mesh = buildNewSpeciesVoxelMesh(def);
+                    mesh.position.set(pos.x, pos.y, pos.z);
+                    mesh.rotation.y = yaw;
+                    scene.add(mesh);
+
+                    newSpeciesNPCs.push({
+                        spIdx,
+                        def,
+                        mesh,
+                        x: pos.x,
+                        y: pos.y,
+                        z: pos.z,
+                        yaw,
+                        targetYaw: yaw,
+                        vy: 0,
+                        speed: def.speed * (0.88 + Math.random() * 0.24),
+                        phase: Math.random() * Math.PI * 2,
+                        turnTimer: 1.2 + Math.random() * 2.5,
+                        alive: true,
+                        respawnTimer: 0,
+                        packId: i % 2,
+                        huntCooldown: Math.random() * 2
+                    });
                 }
             });
 
@@ -1771,7 +2250,6 @@
             }
 
             // --- STATUS PEMAIN & KAMERA ---
-            let gameStarted = false;
             let score = 0;
 
             const sharkState = {
@@ -1793,7 +2271,7 @@
                 pitch: 0.26,
                 distance: 12.65,
                 targetDistance: 12.65,
-                viewMode: 0, // 0: NORMAL (+10% lebih luas), 1: ZOOM OUT (+40% dari normal baru)
+                viewMode: 0, // 0: NORMAL (12.65), 1: ZOOM OUT (17.71)
                 isDragging: false,
                 lastX: 0,
                 lastY: 0,
@@ -1825,7 +2303,7 @@
                 viewBtn.addEventListener('touchend', toggleCameraView, { passive: false });
             }
 
-            // --- KONTROL INPUT (JOYSTICK, TOMBOL KANAN, KEYBOARD, ORBIT & PINCH ZOOM) ---
+            // --- KONTROL INPUT (JOYSTICK, TOMBOL KANAN, KEYBOARD, ORBIT 360° & PINCH ZOOM) ---
             const input = {
                 joyX: 0,
                 joyY: 0,
@@ -1835,6 +2313,15 @@
             };
 
             const keys = {};
+
+            window.addEventListener('keydown', (e) => {
+                keys[e.code] = true;
+                if (e.code === 'KeyV') toggleCameraView();
+                if (e.code === 'KeyF') triggerAttack();
+            });
+            window.addEventListener('keyup', (e) => {
+                keys[e.code] = false;
+            });
 
             // Virtual Joystick
             const joyZone = document.getElementById('joystick-zone');
@@ -1940,131 +2427,99 @@
             bindHoldButton('btn-down', 'swimDown');
             bindHoldButton('btn-fast', 'swimFast');
 
+            // --- FUNGSI MAKAN & SERANG ---
             const btnAttack = document.getElementById('btn-attack');
-            function triggerAttack(e) {
-                if (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
+
+            function eatShallowFish(index, byShark = true) {
+                const f = fishes[index];
+                if (!f) return;
+                const fishPos = f.mesh.position.clone();
+                const col = f.mesh.children[0] ? f.mesh.children[0].material.color.getHexString() : 'facc15';
+                spawnVoxelBurst(fishPos, '#' + col, byShark ? 10 : 6, false);
+
+                if (byShark) {
+                    playEatSound();
+                    score += 1;
+                    if (hudScore) hudScore.textContent = String(score);
+                    sharkState.stamina = Math.min(100, sharkState.stamina + 22);
                 }
-                if (sharkState.biteTimer <= 0.05) {
-                    sharkState.biteTimer = 0.36;
-                    if (btnAttack) {
-                        btnAttack.classList.add('active');
-                        setTimeout(() => btnAttack.classList.remove('active'), 220);
-                    }
-                    playBiteSound();
 
-                    const forward = new THREE.Vector3(
-                        Math.sin(sharkState.yaw),
-                        Math.sin(sharkState.pitch),
-                        Math.cos(sharkState.yaw)
-                    ).normalize();
+                const rx = (Math.random() - 0.5) * (MAP_SIZE - 80);
+                const rz = (Math.random() - 0.5) * (MAP_SIZE - 80);
+                const ry = -5 - Math.random() * 90;
+                f.mesh.position.set(rx, Math.max(getSeabedY(rx, rz) + 8, ry), rz);
+            }
 
-                    const mouthPos = sharkState.pos.clone().addScaledVector(forward, 3.6);
+            function eatDeepSeaNpc(npc, byShark = true) {
+                if (!npc || !npc.alive) return;
+                spawnVoxelBurst(new THREE.Vector3(npc.x, npc.y, npc.z), npc.def.burstColor, byShark ? 11 : 7, false);
 
-                    for (let i = fishes.length - 1; i >= 0; i--) {
-                        const dist = mouthPos.distanceTo(fishes[i].mesh.position);
-                        if (dist < 4.5) {
-                            const eatenColor = fishes[i].mesh.children[0].material.color.getHexString();
-                            spawnVoxelBurst(fishes[i].mesh.position, '#' + eatenColor, 14, false);
-                            scene.remove(fishes[i].mesh);
-                            fishes.splice(i, 1);
+                if (byShark) {
+                    playEatSound();
+                    score += npc.def.points;
+                    if (hudScore) hudScore.textContent = String(score);
+                    sharkState.stamina = Math.min(100, sharkState.stamina + npc.def.stamina);
+                }
 
-                            score++;
-                            if (hudScore) hudScore.textContent = score;
-                            sharkState.stamina = Math.min(100, sharkState.stamina + 22);
-                            playEatSound();
-                            spawnVoxelFish(false);
-                        }
-                    }
-
-                    // Deteksi makan untuk 19 kelompok NPC makanan laut dalam yang sedang aktif
-                    for (let i = activeDeepSeaNPCs.length - 1; i >= 0; i--) {
-                        const npc = activeDeepSeaNPCs[i];
-                        if (!npc.alive) continue;
-                        const dx = mouthPos.x - npc.x;
-                        const dy = mouthPos.y - npc.y;
-                        const dz = mouthPos.z - npc.z;
-                        if (dx * dx + dy * dy + dz * dz < npc.def.radius * npc.def.radius) {
-                            spawnVoxelBurst(new THREE.Vector3(npc.x, npc.y, npc.z), npc.def.burstColor, 14, false);
-                            npc.alive = false;
-                            npc.respawnTimer = 14 + Math.random() * 10;
-                            if (npc.activeMesh) {
-                                releaseSpeciesMesh(npc.def.id, npc.activeMesh);
-                                npc.activeMesh = null;
-                            }
-                            activeDeepSeaNPCs.splice(i, 1);
-
-                            score += npc.def.points;
-                            if (hudScore) hudScore.textContent = score;
-                            sharkState.stamina = Math.min(100, sharkState.stamina + npc.def.stamina);
-                            playEatSound();
-                        }
-                    }
+                const offsetSeg = 1 + Math.floor(Math.random() * 9);
+                npc.segIndex = (npc.segIndex + offsetSeg) % 10;
+                npc.alive = false;
+                npc.respawnTimer = 10 + Math.random() * 8;
+                if (npc.activeMesh) {
+                    releaseSpeciesMesh(npc.def.id, npc.activeMesh);
+                    npc.activeMesh = null;
+                    const aIdx = activeDeepSeaNPCs.indexOf(npc);
+                    if (aIdx !== -1) activeDeepSeaNPCs.splice(aIdx, 1);
                 }
             }
 
-            // Fungsi Otomatis Gigit & Makan Saat Hiu Sejajar Horizontal dengan Ikan/NPC
-            function checkAutoHorizontalEat() {
-                const forward = new THREE.Vector3(
-                    Math.sin(sharkState.yaw),
-                    Math.sin(sharkState.pitch),
-                    Math.cos(sharkState.yaw)
-                ).normalize();
-                const mouthPos = sharkState.pos.clone().addScaledVector(forward, 3.6);
-                let ateSomething = false;
+            function eatNewSpeciesNpc(n, byShark = true) {
+                if (!n || !n.alive) return;
+                spawnVoxelBurst(new THREE.Vector3(n.x, n.y, n.z), n.def.burstColor, byShark ? 14 : 8, false);
 
-                // Cek kawanan ikan permukaan/menengah
-                for (let i = fishes.length - 1; i >= 0; i--) {
-                    const fPos = fishes[i].mesh.position;
-                    const dy = Math.abs(mouthPos.y - fPos.y);
-                    const horizDist = Math.hypot(mouthPos.x - fPos.x, mouthPos.z - fPos.z);
-
-                    // Sejajar horizontal (selisih tinggi Y <= 1.6m) & dalam jangkauan moncong (<= 4.2m)
-                    if (dy <= 1.6 && horizDist <= 4.2) {
-                        const eatenColor = fishes[i].mesh.children[0].material.color.getHexString();
-                        spawnVoxelBurst(fPos, '#' + eatenColor, 14, false);
-                        scene.remove(fishes[i].mesh);
-                        fishes.splice(i, 1);
-
-                        score++;
-                        if (hudScore) hudScore.textContent = score;
-                        sharkState.stamina = Math.min(100, sharkState.stamina + 22);
-                        spawnVoxelFish(false);
-                        ateSomething = true;
-                    }
+                if (byShark) {
+                    playEatSound();
+                    score += n.def.points;
+                    if (hudScore) hudScore.textContent = String(score);
+                    sharkState.stamina = Math.min(100, sharkState.stamina + n.def.stamina);
                 }
 
-                // Cek 19 kelompok NPC makanan laut dalam yang sedang aktif
+                n.alive = false;
+                n.respawnTimer = 12 + Math.random() * 6;
+                n.mesh.visible = false;
+            }
+
+            function triggerAttack(e) {
+                if (e && typeof e.preventDefault === 'function') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                if (!gameStarted) return;
+                sharkState.biteTimer = 0.36;
+                playBiteSound();
+
+                if (btnAttack) {
+                    btnAttack.classList.add('active');
+                    setTimeout(() => btnAttack.classList.remove('active'), 160);
+                }
+
+                const mouthPos = new THREE.Vector3(0, 0, 2.5).applyMatrix4(sharkRig.root.matrixWorld);
+                for (let i = fishes.length - 1; i >= 0; i--) {
+                    if (fishes[i].mesh.position.distanceTo(mouthPos) <= 5.5) {
+                        eatShallowFish(i, true);
+                    }
+                }
                 for (let i = activeDeepSeaNPCs.length - 1; i >= 0; i--) {
                     const npc = activeDeepSeaNPCs[i];
-                    if (!npc.alive) continue;
-                    const dy = Math.abs(mouthPos.y - npc.y);
-                    const horizDist = Math.hypot(mouthPos.x - npc.x, mouthPos.z - npc.z);
-
-                    if (dy <= 1.75 && horizDist <= npc.def.radius) {
-                        spawnVoxelBurst(new THREE.Vector3(npc.x, npc.y, npc.z), npc.def.burstColor, 14, false);
-                        npc.alive = false;
-                        npc.respawnTimer = 14 + Math.random() * 10;
-                        if (npc.activeMesh) {
-                            releaseSpeciesMesh(npc.def.id, npc.activeMesh);
-                            npc.activeMesh = null;
-                        }
-                        activeDeepSeaNPCs.splice(i, 1);
-
-                        score += npc.def.points;
-                        if (hudScore) hudScore.textContent = score;
-                        sharkState.stamina = Math.min(100, sharkState.stamina + npc.def.stamina);
-                        ateSomething = true;
+                    if (npc.alive && Math.hypot(npc.x - mouthPos.x, npc.y - mouthPos.y, npc.z - mouthPos.z) <= npc.def.radius + 1.2) {
+                        eatDeepSeaNpc(npc, true);
                     }
                 }
-
-                if (ateSomething) {
-                    if (sharkState.biteTimer <= 0.08) {
-                        sharkState.biteTimer = 0.34;
+                for (let i = newSpeciesNPCs.length - 1; i >= 0; i--) {
+                    const n = newSpeciesNPCs[i];
+                    if (n.alive && Math.hypot(n.x - mouthPos.x, n.y - mouthPos.y, n.z - mouthPos.z) <= n.def.radius + 1.5) {
+                        eatNewSpeciesNpc(n, true);
                     }
-                    playBiteSound();
-                    playEatSound();
                 }
             }
 
@@ -2073,112 +2528,320 @@
                 btnAttack.addEventListener('mousedown', triggerAttack);
             }
 
-            // Orbit Kamera 360° & Pinch-to-Zoom dengan Geser Layar / Mouse
-            let camTouchId = null;
-            let initialPinchDist = 0;
-            let initialPinchCamDist = 12.65;
+            // Makan Otomatis Saat Moncong Hiu Sejajar Horizontal dengan Ikan
+            function checkAutoHorizontalEat() {
+                if (!gameStarted) return;
+                const mouthPos = new THREE.Vector3(0, 0, 2.5).applyMatrix4(sharkRig.root.matrixWorld);
+                let ateAny = false;
 
-            canvas.addEventListener('mousedown', (e) => {
-                camState.isDragging = true;
-                camState.lastX = e.clientX;
-                camState.lastY = e.clientY;
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                if (!camState.isDragging) return;
-                const dx = e.clientX - camState.lastX;
-                const dy = e.clientY - camState.lastY;
-                camState.lastX = e.clientX;
-                camState.lastY = e.clientY;
-
-                camState.yaw -= dx * 0.0065;
-                camState.pitch = Math.max(-0.55, Math.min(1.15, camState.pitch + dy * 0.0055));
-                camState.userOrbitCooldown = 2.2;
-            });
-
-            window.addEventListener('mouseup', () => {
-                camState.isDragging = false;
-            });
-
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 2) {
-                    const dx = e.touches[0].clientX - e.touches[1].clientX;
-                    const dy = e.touches[0].clientY - e.touches[1].clientY;
-                    initialPinchDist = Math.hypot(dx, dy);
-                    initialPinchCamDist = camState.targetDistance;
-                    camTouchId = null;
-                    return;
-                }
-                if (camTouchId !== null) return;
-                const t = e.changedTouches[0];
-                camTouchId = t.identifier;
-                camState.lastX = t.clientX;
-                camState.lastY = t.clientY;
-            }, { passive: true });
-
-            canvas.addEventListener('touchmove', (e) => {
-                if (e.touches.length === 2 && initialPinchDist > 0) {
-                    const dx = e.touches[0].clientX - e.touches[1].clientX;
-                    const dy = e.touches[0].clientY - e.touches[1].clientY;
-                    const currentDist = Math.hypot(dx, dy);
-                    const scale = initialPinchDist / Math.max(10, currentDist);
-                    camState.targetDistance = Math.max(5.5, Math.min(28, initialPinchCamDist * scale));
-                    return;
-                }
-                if (camTouchId === null) return;
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    const t = e.changedTouches[i];
-                    if (t.identifier === camTouchId) {
-                        const dx = t.clientX - camState.lastX;
-                        const dy = t.clientY - camState.lastY;
-                        camState.lastX = t.clientX;
-                        camState.lastY = t.clientY;
-
-                        camState.yaw -= dx * 0.0075;
-                        camState.pitch = Math.max(-0.55, Math.min(1.15, camState.pitch + dy * 0.006));
-                        camState.userOrbitCooldown = 2.2;
-                        break;
+                for (let i = fishes.length - 1; i >= 0; i--) {
+                    const fPos = fishes[i].mesh.position;
+                    const dy = Math.abs(fPos.y - mouthPos.y);
+                    const horizDist = Math.hypot(fPos.x - mouthPos.x, fPos.z - mouthPos.z);
+                    if (dy <= 1.65 && horizDist <= 2.6) {
+                        eatShallowFish(i, true);
+                        ateAny = true;
                     }
                 }
-            }, { passive: true });
 
-            window.addEventListener('touchend', (e) => {
-                if (e.touches.length < 2) {
-                    initialPinchDist = 0;
-                }
-                if (camTouchId === null) return;
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    if (e.changedTouches[i].identifier === camTouchId) {
-                        camTouchId = null;
-                        break;
+                for (let i = activeDeepSeaNPCs.length - 1; i >= 0; i--) {
+                    const npc = activeDeepSeaNPCs[i];
+                    if (!npc.alive) continue;
+                    const dy = Math.abs(npc.y - mouthPos.y);
+                    const horizDist = Math.hypot(npc.x - mouthPos.x, npc.z - mouthPos.z);
+                    if (dy <= 1.8 && horizDist <= 2.8) {
+                        eatDeepSeaNpc(npc, true);
+                        ateAny = true;
                     }
                 }
+
+                for (let i = newSpeciesNPCs.length - 1; i >= 0; i--) {
+                    const n = newSpeciesNPCs[i];
+                    if (!n.alive) continue;
+                    const dy = Math.abs(n.y - mouthPos.y);
+                    const horizDist = Math.hypot(n.x - mouthPos.x, n.z - mouthPos.z);
+                    if (dy <= 2.2 && horizDist <= n.def.radius) {
+                        eatNewSpeciesNpc(n, true);
+                        ateAny = true;
+                    }
+                }
+
+                if (ateAny && sharkState.biteTimer <= 0) {
+                    sharkState.biteTimer = 0.28;
+                }
+            }
+
+            // --- ORBIT KAMERA 360° & PINCH-TO-ZOOM PADA CANVAS ---
+            const activePointers = new Map();
+            let lastPinchDist = null;
+
+            canvas.addEventListener('pointerdown', (e) => {
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (activePointers.size === 1) {
+                    camState.isDragging = true;
+                    camState.lastX = e.clientX;
+                    camState.lastY = e.clientY;
+                    lastPinchDist = null;
+                } else if (activePointers.size === 2) {
+                    camState.isDragging = false;
+                    const pts = Array.from(activePointers.values());
+                    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                }
             });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!activePointers.has(e.pointerId)) return;
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                    if (lastPinchDist && d > 0) {
+                        const delta = (lastPinchDist - d) * 0.045;
+                        camState.targetDistance = Math.min(34, Math.max(5.5, camState.targetDistance + delta));
+                        camState.userOrbitCooldown = 2.0;
+                    }
+                    lastPinchDist = d;
+                } else if (activePointers.size === 1 && camState.isDragging) {
+                    const dx = e.clientX - camState.lastX;
+                    const dy = e.clientY - camState.lastY;
+                    camState.yaw -= dx * 0.0068;
+                    camState.pitch = Math.max(-1.38, Math.min(1.42, camState.pitch + dy * 0.0058));
+                    camState.lastX = e.clientX;
+                    camState.lastY = e.clientY;
+                    camState.userOrbitCooldown = 2.5;
+                }
+            });
+
+            function releasePointer(e) {
+                activePointers.delete(e.pointerId);
+                if (activePointers.size < 2) lastPinchDist = null;
+                if (activePointers.size === 1) {
+                    const rem = Array.from(activePointers.values())[0];
+                    camState.isDragging = true;
+                    camState.lastX = rem.x;
+                    camState.lastY = rem.y;
+                } else {
+                    camState.isDragging = false;
+                }
+            }
+            canvas.addEventListener('pointerup', releasePointer);
+            canvas.addEventListener('pointercancel', releasePointer);
 
             canvas.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                camState.targetDistance = Math.max(5.5, Math.min(28, camState.targetDistance + e.deltaY * 0.012));
+                camState.targetDistance = Math.min(34, Math.max(5.5, camState.targetDistance + e.deltaY * 0.01));
+                camState.userOrbitCooldown = 1.5;
             }, { passive: false });
 
-            // Keyboard Support
-            window.addEventListener('keydown', (e) => {
-                if (!gameStarted && (e.code === 'Space' || e.code === 'Enter')) {
-                    startGame(e);
-                    return;
-                }
-                keys[e.code] = true;
-                if (e.code === 'KeyF' || e.code === 'Enter') {
-                    triggerAttack();
-                }
-                if (e.code === 'KeyV') {
-                    toggleCameraView();
-                }
-            });
-            window.addEventListener('keyup', (e) => {
-                keys[e.code] = false;
-            });
+            // --- RADAR MINI-MAP 2D & PETA PENUH TAMPAK ATAS + PIN PENUNTUN (📍) ---
+            let isFullMapOpen = false;
+            let mapWaypointPin = null;
+            let cachedTopDownMapBg = null;
 
-            // --- RADAR MINI-MAP 2D ---
+            function buildTopDownTerrainCache() {
+                if (cachedTopDownMapBg || !fullMapCanvas) return;
+                const off = document.createElement('canvas');
+                off.width = 200;
+                off.height = 200;
+                const octx = off.getContext('2d');
+                for (let py = 0; py < 200; py++) {
+                    for (let px = 0; px < 200; px++) {
+                        const wx = -HALF_MAP + (px / 200) * MAP_SIZE;
+                        const wz = -HALF_MAP + (py / 200) * MAP_SIZE;
+                        const bedY = getSeabedY(wx, wz);
+                        const norm = Math.max(0, Math.min(1, (bedY + MAX_DEPTH) / 36));
+                        const r = Math.round(11 + norm * 16);
+                        const g = Math.round(68 + norm * 42);
+                        const b = Math.round(104 + norm * 48);
+                        octx.fillStyle = `rgb(${r},${g},${b})`;
+                        octx.fillRect(px, py, 1, 1);
+                    }
+                }
+                cachedTopDownMapBg = off;
+            }
+
+            function drawPinMarker(ctx, x, y, scale = 1) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(0, 1, 5, 2.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-7, -8, -8, -17, 0, -17);
+                ctx.bezierCurveTo(8, -17, 7, -8, 0, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, -11, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawFullTopDownMap() {
+                if (!isFullMapOpen || !fullMapCtx || !fullMapCanvas) return;
+                buildTopDownTerrainCache();
+
+                const w = fullMapCanvas.width;
+                const h = fullMapCanvas.height;
+                fullMapCtx.clearRect(0, 0, w, h);
+
+                if (cachedTopDownMapBg) {
+                    fullMapCtx.drawImage(cachedTopDownMapBg, 0, 0, w, h);
+                }
+
+                fullMapCtx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
+                fullMapCtx.lineWidth = 1;
+                for (let i = 1; i < 10; i++) {
+                    const pos = (i / 10) * w;
+                    fullMapCtx.beginPath();
+                    fullMapCtx.moveTo(pos, 0);
+                    fullMapCtx.lineTo(pos, h);
+                    fullMapCtx.moveTo(0, pos);
+                    fullMapCtx.lineTo(w, pos);
+                    fullMapCtx.stroke();
+                }
+
+                const toMapX = (wx) => ((wx + HALF_MAP) / MAP_SIZE) * w;
+                const toMapY = (wz) => ((wz + HALF_MAP) / MAP_SIZE) * h;
+
+                // 1. Semua titik ikan dangkal (kuning)
+                fullMapCtx.fillStyle = '#facc15';
+                for (let i = 0; i < fishes.length; i++) {
+                    const p = fishes[i].mesh.position;
+                    fullMapCtx.fillRect(toMapX(p.x) - 2, toMapY(p.z) - 2, 4, 4);
+                }
+
+                // 2. Semua titik 1.900 ikan/hewan laut dalam yang hidup (biru cerah)
+                fullMapCtx.fillStyle = '#38bdf8';
+                for (let i = 0; i < deepSeaNPCs.length; i++) {
+                    const npc = deepSeaNPCs[i];
+                    if (!npc.alive) continue;
+                    fullMapCtx.fillRect(toMapX(npc.x) - 1.3, toMapY(npc.z) - 1.3, 2.6, 2.6);
+                }
+
+                // 3. Semua titik 90 NPC baru (hijau untuk Pari Manta netral, merah muda untuk predator baru)
+                for (let i = 0; i < newSpeciesNPCs.length; i++) {
+                    const n = newSpeciesNPCs[i];
+                    if (!n.alive) continue;
+                    fullMapCtx.fillStyle = n.def.neutral ? '#34d399' : '#fb7185';
+                    fullMapCtx.beginPath();
+                    fullMapCtx.arc(toMapX(n.x), toMapY(n.z), 3.6, 0, Math.PI * 2);
+                    fullMapCtx.fill();
+                }
+
+                // 4. Garis penuntun & Pin Merah (📍)
+                const sharkMx = toMapX(sharkState.pos.x);
+                const sharkMy = toMapY(sharkState.pos.z);
+
+                if (mapWaypointPin) {
+                    const pinMx = toMapX(mapWaypointPin.x);
+                    const pinMy = toMapY(mapWaypointPin.z);
+
+                    fullMapCtx.save();
+                    fullMapCtx.strokeStyle = '#f87171';
+                    fullMapCtx.lineWidth = 2.5;
+                    fullMapCtx.setLineDash([6, 5]);
+                    fullMapCtx.beginPath();
+                    fullMapCtx.moveTo(sharkMx, sharkMy);
+                    fullMapCtx.lineTo(pinMx, pinMy);
+                    fullMapCtx.stroke();
+                    fullMapCtx.restore();
+
+                    drawPinMarker(fullMapCtx, pinMx, pinMy, 1.35);
+                }
+
+                // 5. Posisi Karakter Utama (Hiu) tampak dari atas
+                fullMapCtx.save();
+                fullMapCtx.translate(sharkMx, sharkMy);
+                fullMapCtx.rotate(-sharkState.yaw);
+
+                fullMapCtx.fillStyle = '#ffffff';
+                fullMapCtx.strokeStyle = '#0f172a';
+                fullMapCtx.lineWidth = 2.5;
+                fullMapCtx.beginPath();
+                fullMapCtx.moveTo(0, 12);
+                fullMapCtx.lineTo(9, -9);
+                fullMapCtx.lineTo(0, -4);
+                fullMapCtx.lineTo(-9, -9);
+                fullMapCtx.closePath();
+                fullMapCtx.fill();
+                fullMapCtx.stroke();
+                fullMapCtx.restore();
+            }
+
+            function openFullMap(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                isFullMapOpen = true;
+                if (fullMapOverlay) fullMapOverlay.classList.add('open');
+                drawFullTopDownMap();
+            }
+
+            function closeFullMap(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                isFullMapOpen = false;
+                if (fullMapOverlay) fullMapOverlay.classList.remove('open');
+            }
+
+            function handleSetMapPin(clientX, clientY) {
+                if (!fullMapCanvas) return;
+                const rect = fullMapCanvas.getBoundingClientRect();
+                const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+                const wx = Math.round(-HALF_MAP + normX * MAP_SIZE);
+                const wz = Math.round(-HALF_MAP + normY * MAP_SIZE);
+
+                mapWaypointPin = { x: wx, z: wz };
+                if (fullMapPinInfo) {
+                    fullMapPinInfo.textContent = `📍 Pin: ${wx}m, ${wz}m`;
+                }
+                drawFullTopDownMap();
+            }
+
+            if (radarBox) {
+                radarBox.addEventListener('click', openFullMap);
+                radarBox.addEventListener('touchend', openFullMap, { passive: false });
+            }
+            if (btnCloseMap) {
+                btnCloseMap.addEventListener('click', closeFullMap);
+            }
+            if (fullMapOverlay) {
+                fullMapOverlay.addEventListener('click', (e) => {
+                    if (e.target === fullMapOverlay) closeFullMap(e);
+                });
+            }
+            if (btnClearPin) {
+                btnClearPin.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    mapWaypointPin = null;
+                    if (fullMapPinInfo) fullMapPinInfo.textContent = 'Tap peta untuk pasang 📍';
+                    drawFullTopDownMap();
+                });
+            }
+            if (fullMapCanvas) {
+                fullMapCanvas.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    handleSetMapPin(e.clientX, e.clientY);
+                });
+            }
+
             function drawRadar() {
                 if (!radarCtx || !radarCanvas) return;
                 const w = radarCanvas.width;
@@ -2203,17 +2866,15 @@
                 radarCtx.stroke();
 
                 const radarRange = 220;
+                const cosY = Math.cos(camState.yaw);
+                const sinY = Math.sin(camState.yaw);
+
                 for (let i = 0; i < fishes.length; i++) {
                     const dx = fishes[i].mesh.position.x - sharkState.pos.x;
                     const dz = fishes[i].mesh.position.z - sharkState.pos.z;
-                    const dist = Math.hypot(dx, dz);
-
-                    if (dist < radarRange) {
-                        const cosY = Math.cos(camState.yaw);
-                        const sinY = Math.sin(camState.yaw);
+                    if (Math.hypot(dx, dz) < radarRange) {
                         const rx = -(dx * cosY - dz * sinY) / radarRange * r;
                         const ry = -(dx * sinY + dz * cosY) / radarRange * r;
-
                         radarCtx.fillStyle = '#facc15';
                         radarCtx.fillRect(cx + rx - 2.5, cy + ry - 2.5, 5, 5);
                     }
@@ -2224,19 +2885,63 @@
                     if (!npc.alive) continue;
                     const dx = npc.x - sharkState.pos.x;
                     const dz = npc.z - sharkState.pos.z;
-                    const dist = Math.hypot(dx, dz);
-
-                    if (dist < radarRange) {
-                        const cosY = Math.cos(camState.yaw);
-                        const sinY = Math.sin(camState.yaw);
+                    if (Math.hypot(dx, dz) < radarRange) {
                         const rx = -(dx * cosY - dz * sinY) / radarRange * r;
                         const ry = -(dx * sinY + dz * cosY) / radarRange * r;
-
                         radarCtx.fillStyle = '#38bdf8';
                         radarCtx.fillRect(cx + rx - 2, cy + ry - 2, 4, 4);
                     }
                 }
 
+                for (let i = 0; i < newSpeciesNPCs.length; i++) {
+                    const n = newSpeciesNPCs[i];
+                    if (!n.alive) continue;
+                    const dx = n.x - sharkState.pos.x;
+                    const dz = n.z - sharkState.pos.z;
+                    if (Math.hypot(dx, dz) < radarRange) {
+                        const rx = -(dx * cosY - dz * sinY) / radarRange * r;
+                        const ry = -(dx * sinY + dz * cosY) / radarRange * r;
+                        radarCtx.fillStyle = n.def.neutral ? '#34d399' : '#fb7185';
+                        radarCtx.beginPath();
+                        radarCtx.arc(cx + rx, cy + ry, 3, 0, Math.PI * 2);
+                        radarCtx.fill();
+                    }
+                }
+
+                // Penuntun Pin Merah (📍) di Radar Bulat
+                if (mapWaypointPin) {
+                    const dx = mapWaypointPin.x - sharkState.pos.x;
+                    const dz = mapWaypointPin.z - sharkState.pos.z;
+                    const dist = Math.hypot(dx, dz);
+
+                    if (dist < 8) {
+                        mapWaypointPin = null;
+                        if (fullMapPinInfo) fullMapPinInfo.textContent = '📍 Tujuan tercapai!';
+                    } else {
+                        let rx = -(dx * cosY - dz * sinY) / radarRange * r;
+                        let ry = -(dx * sinY + dz * cosY) / radarRange * r;
+                        const rDist = Math.hypot(rx, ry);
+                        const maxRadarPinR = r - 7;
+                        if (rDist > maxRadarPinR) {
+                            rx = (rx / rDist) * maxRadarPinR;
+                            ry = (ry / rDist) * maxRadarPinR;
+                        }
+
+                        radarCtx.save();
+                        radarCtx.strokeStyle = 'rgba(248, 113, 113, 0.8)';
+                        radarCtx.lineWidth = 1.5;
+                        radarCtx.setLineDash([3, 3]);
+                        radarCtx.beginPath();
+                        radarCtx.moveTo(cx, cy);
+                        radarCtx.lineTo(cx + rx, cy + ry);
+                        radarCtx.stroke();
+                        radarCtx.restore();
+
+                        drawPinMarker(radarCtx, cx + rx, cy + ry + 5, 0.88);
+                    }
+                }
+
+                // Ikon Hiu di tengah radar
                 const relSharkYaw = sharkState.yaw - camState.yaw;
                 radarCtx.save();
                 radarCtx.translate(cx, cy);
@@ -2256,13 +2961,44 @@
                 radarCtx.restore();
             }
 
-            // --- UPDATE LOGIKA GAME & KAMERA THIRD-PERSON ---
+            // --- UPDATE KAMERA THIRD-PERSON 360° (LINTAS BAWAH & ATAS PERMUKAAN AIR) ---
             function normalizeAngle(a) {
                 while (a > Math.PI) a -= Math.PI * 2;
                 while (a < -Math.PI) a += Math.PI * 2;
                 return a;
             }
 
+            function updateThirdPersonCamera(dt, autoAlign) {
+                camState.distance += (camState.targetDistance - camState.distance) * Math.min(1, 7.5 * dt);
+
+                if (camState.userOrbitCooldown > 0) {
+                    camState.userOrbitCooldown -= dt;
+                } else if (autoAlign && !camState.isDragging && Math.abs(sharkState.speed) > 1.5) {
+                    const yawDiff = normalizeAngle(sharkState.yaw - camState.yaw);
+                    camState.yaw = normalizeAngle(camState.yaw + yawDiff * 1.8 * dt);
+                }
+
+                const horizDist = Math.cos(camState.pitch) * camState.distance;
+                const vertDist = Math.sin(camState.pitch) * camState.distance;
+
+                const targetCamX = sharkState.pos.x - Math.sin(camState.yaw) * horizDist;
+                const targetCamZ = sharkState.pos.z - Math.cos(camState.yaw) * horizDist;
+                let targetCamY = sharkState.pos.y + vertDist + 1.4;
+
+                const floorLimit = getSeabedY(targetCamX, targetCamZ) + 1.8;
+                if (targetCamY < floorLimit) targetCamY = floorLimit;
+
+                camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), Math.min(1, 10 * dt));
+
+                const lookTarget = new THREE.Vector3(
+                    sharkState.pos.x + Math.sin(sharkState.yaw) * 1.6,
+                    sharkState.pos.y + 0.6,
+                    sharkState.pos.z + Math.cos(sharkState.yaw) * 1.6
+                );
+                camera.lookAt(lookTarget);
+            }
+
+            // --- LOOP SIMULASI UTAMA ---
             let lastTime = performance.now();
             let bubbleSpawnTimer = 0;
 
@@ -2314,13 +3050,6 @@
                 let targetRoll = 0;
 
                 if (stickMag > 0.12) {
-                    // Basis vektor arah layar relatif terhadap kamera:
-                    // Kamera berada di belakang hiu pada (-sin(yaw), -cos(yaw)) dan melihat ke (+sin(yaw), +cos(yaw))
-                    // Maka:
-                    // - Atas (moveForward > 0) = ke depan layar (+sin(camYaw), +cos(camYaw))
-                    // - Kanan (moveRight > 0)  = ke kanan layar (-cos(camYaw), +sin(camYaw))
-                    // - Kiri (moveRight < 0)   = ke kiri layar (+cos(camYaw), -sin(camYaw))
-                    // - Bawah (moveForward < 0)= ke belakang layar / memutar balik (-sin(camYaw), -cos(camYaw))
                     const camFwdX = Math.sin(camState.yaw);
                     const camFwdZ = Math.cos(camState.yaw);
                     const camRightX = -Math.cos(camState.yaw);
@@ -2332,7 +3061,6 @@
 
                     let angleDiff = normalizeAngle(targetYaw - sharkState.yaw);
 
-                    // Saat joystick diarahkan ke bawah/belakang, paksa arah putar balik sesuai sisi kecenderungan kiri/kanan joystick
                     if (moveForward < -0.25 && Math.abs(angleDiff) > Math.PI * 0.65) {
                         const turnSign = Math.abs(moveRight) > 0.04
                             ? -Math.sign(moveRight)
@@ -2347,7 +3075,6 @@
                     sharkState.yaw = normalizeAngle(sharkState.yaw + yawStep);
                     turnRate = yawStep / Math.max(0.001, dt);
 
-                    // Jaga kecepatan dorong maju agar putar balik membentuk lengkungan U-turn mulus tanpa mundur
                     const turnSharpness = Math.min(1, Math.abs(angleDiff) / 1.15);
                     const forwardFactor = Math.max(0.55, 1 - turnSharpness * 0.42);
                     const targetSpeed = maxSpeed * stickMag * forwardFactor;
@@ -2381,7 +3108,7 @@
                 sharkState.pos.z = Math.max(-HALF_MAP + 15, Math.min(HALF_MAP - 15, sharkState.pos.z));
 
                 const minFloorY = getSeabedY(sharkState.pos.x, sharkState.pos.z) + 2.4;
-                const maxSurfaceY = -1.2;
+                const maxSurfaceY = -0.8;
                 if (sharkState.pos.y > maxSurfaceY) {
                     sharkState.pos.y = maxSurfaceY;
                     if (sharkState.verticalSpeed > 0) sharkState.verticalSpeed = 0;
@@ -2391,7 +3118,7 @@
                     if (sharkState.verticalSpeed < 0) sharkState.verticalSpeed = 0;
                 }
 
-                // Animasi Artikulasi Tulang Belakang & Sirip Hiu Voxel
+                // Artikulasi Tubuh 4-Segmen & Kibasan Sirip Hiu
                 sharkState.smoothTurnRate += (turnRate - sharkState.smoothTurnRate) * Math.min(1, 10 * dt);
                 sharkState.smoothPitchRate += (pitchRate - sharkState.smoothPitchRate) * Math.min(1, 10 * dt);
 
@@ -2451,11 +3178,11 @@
                     }
                 }
 
+                // Update Kawanan Ikan Dangkal (0-100m)
                 for (let i = 0; i < fishes.length; i++) {
                     const f = fishes[i];
                     const pos = f.mesh.position;
 
-                    // Timer perubahan arah berenang alami (wandering)
                     f.wanderTimer -= dt;
                     if (f.wanderTimer <= 0) {
                         f.wanderTimer = 1.5 + Math.random() * 3.2;
@@ -2467,28 +3194,21 @@
                     let desiredVy = Math.sin(elapsed * 1.4 + i) * 0.9;
 
                     if (distToShark < 18) {
-                        // Menghindar secara mulus dari hiu tanpa berputar patah-patah
-                        f.targetYaw = Math.atan2(
-                            pos.x - sharkState.pos.x,
-                            pos.z - sharkState.pos.z
-                        );
+                        f.targetYaw = Math.atan2(pos.x - sharkState.pos.x, pos.z - sharkState.pos.z);
                         desiredSpeed = f.baseSpeed * 1.95;
                         const dyAvoid = pos.y - sharkState.pos.y;
                         desiredVy = (dyAvoid >= 0 ? 1 : -1) * 3.2;
                     }
 
-                    // Hindari batas tepi peta secara proaktif sebelum menabrak dinding
                     const borderMargin = HALF_MAP - 35;
                     if (Math.abs(pos.x) > borderMargin || Math.abs(pos.z) > borderMargin) {
                         f.targetYaw = Math.atan2(-pos.x, -pos.z);
                     }
 
-                    // Belokkan yaw secara mulus (interpolasi sudut terpendek)
                     const yawDiff = normalizeAngle(f.targetYaw - f.yaw);
-                    const turnRate = distToShark < 18 ? 4.8 : 2.2;
-                    f.yaw = normalizeAngle(f.yaw + Math.max(-turnRate * dt, Math.min(turnRate * dt, yawDiff)));
+                    const turnSpd = distToShark < 18 ? 4.8 : 2.2;
+                    f.yaw = normalizeAngle(f.yaw + Math.max(-turnSpd * dt, Math.min(turnSpd * dt, yawDiff)));
 
-                    // Perhalus kecepatan maju & vertikal
                     f.currentSpeed += (desiredSpeed - f.currentSpeed) * Math.min(1, 5.0 * dt);
                     f.vy += (desiredVy - f.vy) * Math.min(1, 4.0 * dt);
 
@@ -2496,7 +3216,6 @@
                     pos.z += Math.cos(f.yaw) * f.currentSpeed * dt;
                     pos.y += f.vy * dt;
 
-                    // Jaga ketat batas X, Z, permukaan air, dan dasar laut tanpa terjebak
                     pos.x = Math.max(-HALF_MAP + 20, Math.min(HALF_MAP - 20, pos.x));
                     pos.z = Math.max(-HALF_MAP + 20, Math.min(HALF_MAP - 20, pos.z));
 
@@ -2510,12 +3229,11 @@
                         f.vy = -Math.abs(f.vy) * 0.5 - 1.2;
                     }
 
-                    // Frekuensi kibasan ekor mengikuti kecepatan berenang ikan
-                    const swimFreq = 5.5 + f.currentSpeed * 0.85;
-                    f.phase += swimFreq * dt;
+                    const swimFreqFish = 5.5 + f.currentSpeed * 0.85;
+                    f.phase += swimFreqFish * dt;
 
-                    const targetPitch = -Math.atan2(f.vy, Math.max(2, f.currentSpeed)) * 0.65;
-                    f.pitch += (targetPitch - f.pitch) * Math.min(1, 6.0 * dt);
+                    const targetFishPitch = -Math.atan2(f.vy, Math.max(2, f.currentSpeed)) * 0.65;
+                    f.pitch += (targetFishPitch - f.pitch) * Math.min(1, 6.0 * dt);
 
                     f.mesh.rotation.order = 'YXZ';
                     f.mesh.rotation.y = f.yaw + Math.sin(f.phase) * 0.08;
@@ -2526,7 +3244,7 @@
                     }
                 }
 
-                // Update Respawn, Streaming Jarak Aktif (Object Pooling), & Perilaku Alami 1.900 NPC Laut Dalam
+                // Update & Streaming 1.900 NPC Laut Dalam (100-500m)
                 const activeRadiusSq = NPC_ACTIVE_RADIUS * NPC_ACTIVE_RADIUS;
                 const despawnRadiusSq = NPC_DESPAWN_RADIUS * NPC_DESPAWN_RADIUS;
 
@@ -2554,7 +3272,7 @@
                     const dzCam = npc.z - sharkState.pos.z;
                     const distSq = dxCam * dxCam + dyCam * dyCam + dzCam * dzCam;
 
-                    if (!npc.activeMesh && distSq <= activeRadiusSq) {
+                    if (!npc.activeMesh && distSq <= activeRadiusSq && activeDeepSeaNPCs.length < MAX_ACTIVE_DEEP_MESHES) {
                         npc.activeMesh = acquireSpeciesMesh(npc.def.id);
                         activeDeepSeaNPCs.push(npc);
                     } else if (npc.activeMesh && distSq > despawnRadiusSq) {
@@ -2567,6 +3285,8 @@
                     if (!npc.activeMesh) continue;
 
                     const def = npc.def;
+                    if (npc.huntCooldown > 0) npc.huntCooldown -= dt;
+
                     npc.turnTimer -= dt;
                     if (npc.turnTimer <= 0) {
                         npc.turnTimer = 1.4 + Math.random() * 2.8;
@@ -2577,43 +3297,69 @@
                     const segMaxX = segMinX + 88;
                     const segCenterX = (segMinX + segMaxX) * 0.5;
 
-                    // Hindari hiu jika sangat dekat & jaga tetap berada di segmen horizontalnya tanpa memantul kaku
                     const distToShark = Math.sqrt(distSq);
                     let fleeing = false;
-                    if (distToShark < 16 && def.behavior !== 'crab_walk') {
+                    let chasingPrey = null;
+
+                    const fleeRange = def.sizeTier === 1 ? 24 : (def.sizeTier === 2 ? 17 : 11);
+                    if (distToShark < fleeRange && def.behavior !== 'crab_walk') {
                         npc.targetYaw = Math.atan2(npc.x - sharkState.pos.x, npc.z - sharkState.pos.z);
                         fleeing = true;
-                    } else if (npc.x < segMinX + 8 || npc.x > segMaxX - 8 || Math.abs(npc.z) > HALF_MAP - 30) {
-                        npc.targetYaw = Math.atan2(segCenterX - npc.x, -npc.z);
-                    } else if (def.behavior === 'school') {
-                        const schoolFlow = Math.sin(elapsed * 0.35 + npc.segIndex) * 0.85;
-                        npc.targetYaw = normalizeAngle(schoolFlow + Math.sin(npc.phase * 0.1) * 0.4);
+                    } else if (def.isPredator && npc.huntCooldown <= 0) {
+                        let nearestPreyDist = 22;
+                        for (let j = 0; j < activeDeepSeaNPCs.length; j++) {
+                            const cand = activeDeepSeaNPCs[j];
+                            if (!cand.alive || cand === npc || cand.def.sizeTier >= def.sizeTier) continue;
+                            const pd = Math.hypot(cand.x - npc.x, cand.y - npc.y, cand.z - npc.z);
+                            if (pd < nearestPreyDist) {
+                                nearestPreyDist = pd;
+                                chasingPrey = cand;
+                            }
+                        }
+                        if (chasingPrey) {
+                            npc.targetYaw = Math.atan2(chasingPrey.x - npc.x, chasingPrey.z - npc.z);
+                            if (nearestPreyDist < 2.2) {
+                                eatDeepSeaNpc(chasingPrey, false);
+                                npc.huntCooldown = def.huntCooldownMax || 4.0;
+                                chasingPrey = null;
+                            }
+                        }
                     }
 
-                    // Interpolasi arah belok yang halus (anti-jitter)
-                    const yawDiff = normalizeAngle(npc.targetYaw - npc.yaw);
-                    const turnRate = fleeing ? 4.4 : 2.0;
-                    npc.yaw = normalizeAngle(npc.yaw + Math.max(-turnRate * dt, Math.min(turnRate * dt, yawDiff)));
+                    if (!fleeing && !chasingPrey) {
+                        if (npc.x < segMinX + 8 || npc.x > segMaxX - 8 || Math.abs(npc.z) > HALF_MAP - 30) {
+                            npc.targetYaw = Math.atan2(segCenterX - npc.x, -npc.z);
+                        } else if (def.behavior === 'school') {
+                            const schoolFlow = Math.sin(elapsed * 0.35 + npc.segIndex) * 0.85;
+                            npc.targetYaw = normalizeAngle(schoolFlow + Math.sin(npc.phase * 0.1) * 0.4);
+                        }
+                    }
 
-                    let desiredSpeed = def.speed * (fleeing ? 1.55 : 1.0);
-                    let desiredVy = Math.sin(npc.phase * 0.45) * 0.65;
+                    const yawDiff = normalizeAngle(npc.targetYaw - npc.yaw);
+                    const turnSpd = fleeing ? 4.6 : (chasingPrey ? 3.8 : 2.0);
+                    npc.yaw = normalizeAngle(npc.yaw + Math.max(-turnSpd * dt, Math.min(turnSpd * dt, yawDiff)));
+
+                    const speedMult = fleeing ? (def.sizeTier === 1 ? 1.75 : 1.5) : (chasingPrey ? 1.45 : 1.0);
+                    let desiredSpeed = def.speed * speedMult;
+                    let desiredVy = chasingPrey
+                        ? Math.max(-3.5, Math.min(3.5, (chasingPrey.y - npc.y) * 1.4))
+                        : (fleeing ? ((npc.y >= sharkState.pos.y ? 1 : -1) * 2.4) : Math.sin(npc.phase * 0.45) * 0.65);
 
                     if (def.behavior === 'jet') {
                         const pulse = Math.max(0.25, Math.sin(npc.phase));
-                        desiredSpeed = def.speed * (0.45 + pulse * 1.15) * (fleeing ? 1.4 : 1.0);
-                        desiredVy = Math.cos(npc.phase) * 1.25;
+                        desiredSpeed = def.speed * (0.45 + pulse * 1.15) * speedMult;
+                        if (!fleeing) desiredVy = Math.cos(npc.phase) * 1.25;
                     } else if (def.behavior === 'hop') {
                         const hop = Math.max(0, Math.sin(npc.phase * 1.3));
-                        desiredSpeed = def.speed * (0.4 + hop * 1.1);
-                        desiredVy = Math.cos(npc.phase * 1.3) * 1.6;
+                        desiredSpeed = def.speed * (0.4 + hop * 1.1) * speedMult;
+                        if (!fleeing) desiredVy = Math.cos(npc.phase * 1.3) * 1.6;
                     } else if (def.behavior === 'dart') {
-                        desiredSpeed = def.speed * (0.85 + Math.max(0, Math.sin(npc.phase * 0.5)) * 0.55) * (fleeing ? 1.4 : 1.0);
+                        desiredSpeed = def.speed * (0.85 + Math.max(0, Math.sin(npc.phase * 0.5)) * 0.55) * speedMult;
                     }
 
                     npc.currentSpeed += (desiredSpeed - npc.currentSpeed) * Math.min(1, 5.0 * dt);
                     npc.vy += (desiredVy - npc.vy) * Math.min(1, 4.0 * dt);
 
-                    // Frekuensi animasi mengikuti kecepatan gerak aktual
                     const animRate = def.behavior === 'jet'
                         ? (3.5 + npc.currentSpeed * 0.35)
                         : (4.0 + npc.currentSpeed * 0.65);
@@ -2629,7 +3375,6 @@
                         npc.y += npc.vy * dt;
                     }
 
-                    // Jaga batas segmen & tepi map secara halus
                     if (npc.x < segMinX) {
                         npc.x = segMinX;
                         npc.targetYaw = Math.atan2(segCenterX - npc.x, Math.cos(npc.yaw));
@@ -2643,7 +3388,6 @@
                         npc.targetYaw = Math.atan2(Math.sin(npc.yaw), -npc.z);
                     }
 
-                    // Jaga ketat di dalam zona kedalaman habitat & di atas dasar pasir tanpa terjebak
                     const floorY = getSeabedY(npc.x, npc.z);
                     const minAllowedY = Math.max(-def.maxDepth, floorY + (def.behavior === 'crab_walk' ? 0.15 : 2.5));
                     const maxAllowedY = Math.max(minAllowedY + 0.5, -def.minDepth);
@@ -2675,8 +3419,8 @@
                     mObj.root.rotation.order = 'YXZ';
 
                     if (def.behavior !== 'crab_walk') {
-                        const targetPitch = -Math.atan2(npc.vy, Math.max(2, npc.currentSpeed)) * 0.6;
-                        npc.pitch += (targetPitch - npc.pitch) * Math.min(1, 5.5 * dt);
+                        const targetNpcPitch = -Math.atan2(npc.vy, Math.max(2, npc.currentSpeed)) * 0.6;
+                        npc.pitch += (targetNpcPitch - npc.pitch) * Math.min(1, 5.5 * dt);
                         mObj.root.rotation.y = npc.yaw + Math.sin(npc.phase) * 0.06;
                         mObj.root.rotation.x = npc.pitch;
                         mObj.root.rotation.z = Math.max(-0.32, Math.min(0.32, -yawDiff * 0.22));
@@ -2686,17 +3430,10 @@
                         mObj.root.rotation.z = 0;
                     }
 
-                    // Animasi artikulasi tiap spesies
                     const p = mObj.parts;
-                    if (p.tail) {
-                        p.tail.rotation.y = Math.sin(npc.phase * 1.4) * 0.36;
-                    }
-                    if (p.seg1) {
-                        p.seg1.rotation.y = Math.sin(npc.phase * 1.3) * 0.28;
-                    }
-                    if (p.seg2) {
-                        p.seg2.rotation.y = Math.sin(npc.phase * 1.3 - 0.8) * 0.36;
-                    }
+                    if (p.tail) p.tail.rotation.y = Math.sin(npc.phase * 1.4) * 0.36;
+                    if (p.seg1) p.seg1.rotation.y = Math.sin(npc.phase * 1.3) * 0.28;
+                    if (p.seg2) p.seg2.rotation.y = Math.sin(npc.phase * 1.3 - 0.8) * 0.36;
                     if (p.tentacles) {
                         const pulseAngle = Math.sin(npc.phase) * 0.28;
                         for (let t = 0; t < p.tentacles.length; t++) {
@@ -2710,9 +3447,218 @@
                     }
                 }
 
-                // Jalankan deteksi makan otomatis saat moncong hiu sejajar horizontal dengan ikan/NPC
+                // Update 90 NPC Baru (10 Spesies + AI Spesifik + Habitat + Respawn)
+                for (let i = 0; i < newSpeciesNPCs.length; i++) {
+                    const n = newSpeciesNPCs[i];
+                    const def = n.def;
+
+                    if (!n.alive) {
+                        n.respawnTimer -= dt;
+                        if (n.respawnTimer <= 0) {
+                            const newPos = sampleNewSpeciesPosition(def, newSpeciesNPCs);
+                            n.x = newPos.x;
+                            n.y = newPos.y;
+                            n.z = newPos.z;
+                            n.yaw = Math.random() * Math.PI * 2;
+                            n.targetYaw = n.yaw;
+                            n.vy = 0;
+                            n.alive = true;
+                            n.mesh.visible = true;
+                        }
+                        continue;
+                    }
+
+                    if (n.huntCooldown > 0) n.huntCooldown -= dt;
+                    n.turnTimer -= dt;
+                    if (n.turnTimer <= 0) {
+                        n.turnTimer = 1.5 + Math.random() * 2.5;
+                        n.targetYaw = normalizeAngle(n.yaw + (Math.random() - 0.5) * 1.5);
+                    }
+
+                    let spd = n.speed;
+                    let desiredVy = Math.sin(elapsed * 1.5 + n.phase) * 0.85;
+
+                    // Perilaku & cara berenang spesifik 10 spesies
+                    if (def.ai === 'manta_glide') {
+                        // Pari Manta Raksasa: netral, mengepakkan sayap lebar berengsel ganda seperti terbang di air
+                        desiredVy = Math.sin(elapsed * 1.1 + n.phase) * 0.75;
+                        const flap = Math.sin(elapsed * 3.4 + n.phase) * 0.38;
+                        const tipFlap = Math.sin(elapsed * 3.4 + n.phase - 0.7) * 0.42;
+                        if (n.mesh.userData.leftWing) {
+                            n.mesh.userData.leftWing.rotation.z = flap;
+                            n.mesh.userData.rightWing.rotation.z = -flap;
+                        }
+                        if (n.mesh.userData.leftWingTip) {
+                            n.mesh.userData.leftWingTip.rotation.z = tipFlap;
+                            n.mesh.userData.rightWingTip.rotation.z = -tipFlap;
+                        }
+                    } else if (def.ai === 'orca_pack') {
+                        // Paus Orca: berburu berkelompok kompak
+                        for (let j = 0; j < newSpeciesNPCs.length; j++) {
+                            const mate = newSpeciesNPCs[j];
+                            if (mate !== n && mate.alive && mate.def.id === 'orca' && mate.packId === n.packId) {
+                                const dMate = Math.hypot(mate.x - n.x, mate.z - n.z);
+                                if (dMate > 22) {
+                                    n.targetYaw = Math.atan2(mate.x - n.x, mate.z - n.z);
+                                    desiredVy = Math.sign(mate.y - n.y) * 2.5;
+                                }
+                                break;
+                            }
+                        }
+                    } else if (def.ai === 'hammerhead_sweep') {
+                        // Hiu Martil: mengayunkan kepala martil kiri-kanan secara ritmis untuk memindai mangsa
+                        const sweep = Math.sin(elapsed * 3.2 + n.phase) * 0.28;
+                        n.targetYaw = normalizeAngle(n.targetYaw + sweep * dt * 2.2);
+                    } else if (def.ai === 'great_white_patrol') {
+                        // Hiu Putih Besar: patroli mantap bertenaga dengan akselerasi saat mendeteksi mangsa
+                        spd *= 0.95 + 0.2 * Math.max(0, Math.sin(elapsed * 1.4 + n.phase));
+                    } else if (def.ai === 'sperm_squid') {
+                        // Paus Sperma: menyelam dalam & berenang tenang dengan tenaga raksasa
+                        desiredVy = Math.sin(elapsed * 0.75 + n.phase) * 1.35;
+                    } else if (def.ai === 'octopus_grab') {
+                        // Gurita Raksasa: berenang dengan dorongan jet berdenyut & 8 lengan bergelombang
+                        const jetPulse = Math.max(0, Math.sin(elapsed * 3.2 + n.phase));
+                        spd *= 0.35 + 1.25 * jetPulse;
+                        if (n.mesh.userData.arms) {
+                            for (let t = 0; t < n.mesh.userData.arms.length; t++) {
+                                const armObj = n.mesh.userData.arms[t];
+                                const wave = Math.sin(elapsed * 5.8 + t * 0.8 + n.phase) * 0.34;
+                                armObj.base.rotation.x = Math.cos(armObj.ang) * wave;
+                                armObj.base.rotation.y = Math.sin(armObj.ang) * wave;
+                                armObj.tip.rotation.x = Math.sin(elapsed * 5.8 + t * 0.8 + n.phase - 0.9) * 0.42;
+                            }
+                        }
+                    } else if (def.ai === 'barracuda_dash') {
+                        // Ikan Barakuda: diam mengintai sejenak lalu melesat tajam seperti tombak
+                        const burst = Math.pow(Math.max(0, Math.sin(elapsed * 2.8 + n.phase)), 3);
+                        spd *= 0.45 + 1.15 * burst;
+                    } else if (def.ai === 'grouper_ambush') {
+                        // Kerapu Raksasa: berenang pelan di dekat karang/dasar lalu menyergap singkat
+                        const ambush = Math.pow(Math.max(0, Math.sin(elapsed * 1.6 + n.phase)), 4);
+                        spd *= 0.3 + 1.3 * ambush;
+                    } else if (def.ai === 'wahoo_sprint') {
+                        // Ikan Wahoo: pelari sprint tercepat di samudra dengan getaran ekor frekuensi tinggi
+                        spd *= 0.92 + 0.45 * Math.max(0, Math.sin(elapsed * 4.2 + n.phase));
+                    } else if (def.ai === 'thresher_whip') {
+                        // Hiu Tikus Laut: mengayunkan ekor cambuk panjang untuk melumpuhkan mangsa
+                        spd *= 0.88 + 0.35 * Math.max(0, Math.sin(elapsed * 2.4 + n.phase));
+                    }
+
+                    // Logika berburu mangsa untuk spesies predator (kecuali Pari Manta netral)
+                    if (def.predator && !def.neutral && n.huntCooldown <= 0) {
+                        if (def.preyTier === 'squid') {
+                            // Paus Sperma berburu cumi-cumi laut dalam
+                            for (let j = 0; j < activeDeepSeaNPCs.length; j++) {
+                                const prey = activeDeepSeaNPCs[j];
+                                if (!prey.alive || !prey.def.id.includes('cumi')) continue;
+                                if (prey.y < -def.maxDepth || prey.y > -def.minDepth) continue;
+                                const d = Math.hypot(prey.x - n.x, prey.y - n.y, prey.z - n.z);
+                                if (d < 36 && d > 4.2) {
+                                    n.targetYaw = Math.atan2(prey.x - n.x, prey.z - n.z);
+                                    desiredVy = Math.sign(prey.y - n.y) * 4.2;
+                                    spd *= 1.3;
+                                    break;
+                                } else if (d <= 4.2) {
+                                    eatDeepSeaNpc(prey, false);
+                                    n.huntCooldown = 5.0;
+                                    break;
+                                }
+                            }
+                        } else {
+                            // Predator lainnya memangsa ikan kecil di dalam habitatnya
+                            for (let j = 0; j < fishes.length; j++) {
+                                const preyPos = fishes[j].mesh.position;
+                                if (preyPos.y < -def.maxDepth || preyPos.y > -def.minDepth) continue;
+                                const d = Math.hypot(preyPos.x - n.x, preyPos.y - n.y, preyPos.z - n.z);
+                                if (d < 28 && d > 3.4) {
+                                    n.targetYaw = Math.atan2(preyPos.x - n.x, preyPos.z - n.z);
+                                    desiredVy = Math.sign(preyPos.y - n.y) * 4.0;
+                                    spd *= 1.35;
+                                    break;
+                                } else if (d <= 3.4) {
+                                    eatShallowFish(j, false);
+                                    n.huntCooldown = 4.2;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    // Hindari bertumpuk antar sesama NPC baru
+                    for (let j = 0; j < newSpeciesNPCs.length; j++) {
+                        if (i === j) continue;
+                        const other = newSpeciesNPCs[j];
+                        if (!other.alive) continue;
+                        const d = Math.hypot(other.x - n.x, other.y - n.y, other.z - n.z);
+                        if (d > 0.01 && d < 7.5) {
+                            n.targetYaw = Math.atan2(n.x - other.x, n.z - other.z);
+                            break;
+                        }
+                    }
+
+                    if (Math.abs(n.x) > HALF_MAP - 35 || Math.abs(n.z) > HALF_MAP - 35) {
+                        n.targetYaw = Math.atan2(-n.x, -n.z);
+                    }
+
+                    const yawDiff = normalizeAngle(n.targetYaw - n.yaw);
+                    n.yaw = normalizeAngle(n.yaw + Math.max(-2.4 * dt, Math.min(2.4 * dt, yawDiff)));
+                    n.vy += (desiredVy - n.vy) * Math.min(1, 4.0 * dt);
+
+                    n.x = Math.max(-HALF_MAP + 20, Math.min(HALF_MAP - 20, n.x + Math.sin(n.yaw) * spd * dt));
+                    n.z = Math.max(-HALF_MAP + 20, Math.min(HALF_MAP - 20, n.z + Math.cos(n.yaw) * spd * dt));
+                    n.y += n.vy * dt;
+
+                    // Terapkan batas kedalaman habitat sesuai spesies
+                    const floorY = getSeabedY(n.x, n.z);
+                    const minAllowedY = Math.max(floorY + 4.0, -def.maxDepth);
+                    const maxAllowedY = Math.max(minAllowedY + 0.5, -Math.max(1.2, def.minDepth));
+                    if (n.y < minAllowedY) {
+                        n.y = minAllowedY;
+                        n.vy = Math.abs(n.vy) * 0.5 + 1.0;
+                    } else if (n.y > maxAllowedY) {
+                        n.y = maxAllowedY;
+                        n.vy = -Math.abs(n.vy) * 0.5 - 1.0;
+                    }
+
+                    n.mesh.position.set(n.x, n.y, n.z);
+                    n.mesh.rotation.order = 'YXZ';
+                    n.mesh.rotation.y = n.yaw;
+                    n.mesh.rotation.x = -Math.atan2(n.vy, Math.max(2, spd)) * 0.55;
+                    n.mesh.rotation.z = Math.max(-0.35, Math.min(0.35, -yawDiff * 0.28));
+
+                    // Animasi artikulasi tubuh & ekor sesuai anatomi tiap spesies
+                    const tailPivot = n.mesh.userData.tailPivot;
+                    const midBody = n.mesh.userData.midBody;
+                    if (def.id === 'orca' || def.id === 'sperm_whale') {
+                        // Paus menggerakkan pinggang & ekor naik-turun (vertikal), bukan kiri-kanan
+                        const vertFreq = def.id === 'orca' ? 5.8 : 3.6;
+                        const vertAmp = def.id === 'orca' ? 0.34 : 0.28;
+                        if (midBody) midBody.rotation.x = Math.sin(elapsed * vertFreq + n.phase) * (vertAmp * 0.55);
+                        if (tailPivot) tailPivot.rotation.x = Math.sin(elapsed * vertFreq + n.phase - 0.8) * vertAmp;
+                    } else if (def.id === 'thresher') {
+                        // Hiu Tikus Laut mengibaskan ekor cambuk dengan amplitudo lebar
+                        if (midBody) midBody.rotation.y = Math.sin(elapsed * 6.5 + n.phase) * 0.24;
+                        if (tailPivot) tailPivot.rotation.y = Math.sin(elapsed * 6.5 + n.phase - 0.7) * 0.54;
+                    } else if (def.id === 'barracuda' || def.id === 'wahoo') {
+                        // Barakuda & Wahoo menggetarkan ekor sangat cepat untuk kecepatan tinggi
+                        const fastFreq = 13.5;
+                        if (midBody) midBody.rotation.y = Math.sin(elapsed * fastFreq + n.phase) * 0.16;
+                        if (tailPivot) tailPivot.rotation.y = Math.sin(elapsed * fastFreq + n.phase - 0.6) * 0.36;
+                    } else if (def.id === 'manta') {
+                        // Pari Manta menjaga ekor cambuknya tetap anggun mengikuti arus
+                        if (tailPivot) tailPivot.rotation.x = Math.sin(elapsed * 3.4 + n.phase - 1.2) * 0.18;
+                    } else if (tailPivot) {
+                        // Hiu Martil, Hiu Putih Besar, & Kerapu mengibaskan tubuh & ekor secara horizontal
+                        const swimFreq = def.id === 'grouper' ? 5.5 : 7.8;
+                        if (midBody) midBody.rotation.y = Math.sin(elapsed * swimFreq + n.phase) * 0.18;
+                        tailPivot.rotation.y = Math.sin(elapsed * swimFreq + n.phase - 0.65) * 0.34;
+                    }
+                }
+
+                // Deteksi makan otomatis saat moncong hiu sejajar horizontal dengan ikan
                 checkAutoHorizontalEat();
 
+                // Update Partikel Voxel
                 for (let i = voxelParticles.length - 1; i >= 0; i--) {
                     const p = voxelParticles[i];
                     p.life -= dt;
@@ -2742,80 +3688,35 @@
                 if (depthSandZone) depthSandZone.style.height = `${sandHeightPercent}%`;
 
                 if (hudPos) hudPos.textContent = `${Math.round(sharkState.pos.x)},${Math.round(sharkState.pos.z)}m`;
-                // Transisi Kabut & Cahaya Kedalaman (tetap terang dan jelas meski > 400m)
+
+                // Transisi Atmosfer Bawah Air (Jarak Pandang 100m) vs Atas Permukaan Air (Y > 0)
                 const depthRatio = Math.min(1, currentDepth / MAX_DEPTH);
-                const curBg = shallowColor.clone().lerp(deepColor, depthRatio * 0.85);
-                scene.background.copy(curBg);
-                scene.fog.color.copy(curBg);
-                scene.fog.density = 0.0055 + depthRatio * 0.0075;
-                ambientLight.intensity = 0.78 - depthRatio * 0.22;
-                sunLight.intensity = 0.95 - depthRatio * 0.35;
-                bottomFillLight.intensity = 0.35 + depthRatio * 0.25;
+                if (camera.position.y > 0.15) {
+                    scene.background.copy(aboveWaterBg);
+                    scene.fog.color.copy(aboveWaterBg);
+                    scene.fog.near = 120;
+                    scene.fog.far = 380;
+                    ambientLight.intensity = 0.95;
+                    sunLight.intensity = 1.18;
+                } else {
+                    const curBg = shallowColor.clone().lerp(deepColor, depthRatio);
+                    scene.background.copy(curBg);
+                    scene.fog.color.copy(curBg);
+                    scene.fog.near = 55;
+                    scene.fog.far = 100;
+                    ambientLight.intensity = 0.78 - depthRatio * 0.18;
+                    sunLight.intensity = 0.98 - depthRatio * 0.28;
+                }
+                bottomFillLight.intensity = 0.4 + depthRatio * 0.25;
 
                 drawRadar();
-            }
-
-            function updateThirdPersonCamera(dt, autoAlign) {
-                camState.distance += (camState.targetDistance - camState.distance) * Math.min(1, 7.5 * dt);
-
-                if (camState.userOrbitCooldown > 0) {
-                    camState.userOrbitCooldown -= dt;
-                } else if (autoAlign && !camState.isDragging && Math.abs(sharkState.speed) > 1.5) {
-                    const yawDiff = normalizeAngle(sharkState.yaw - camState.yaw);
-                    camState.yaw = normalizeAngle(camState.yaw + yawDiff * 1.8 * dt);
-                }
-
-                const horizDist = Math.cos(camState.pitch) * camState.distance;
-                const vertDist = Math.sin(camState.pitch) * camState.distance;
-
-                const targetCamX = sharkState.pos.x - Math.sin(camState.yaw) * horizDist;
-                const targetCamZ = sharkState.pos.z - Math.cos(camState.yaw) * horizDist;
-                let targetCamY = sharkState.pos.y + vertDist + 1.4;
-
-                const floorLimit = getSeabedY(targetCamX, targetCamZ) + 1.8;
-                if (targetCamY < floorLimit) targetCamY = floorLimit;
-                if (targetCamY > -0.6) targetCamY = -0.6;
-
-                camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), Math.min(1, 10 * dt));
-
-                const lookTarget = new THREE.Vector3(
-                    sharkState.pos.x + Math.sin(sharkState.yaw) * 1.6,
-                    sharkState.pos.y + 0.6,
-                    sharkState.pos.z + Math.cos(sharkState.yaw) * 1.6
-                );
-                camera.lookAt(lookTarget);
+                if (isFullMapOpen) drawFullTopDownMap();
             }
 
             // Bangun Seluruh Dunia 3D Voxel
             buildVoxelSeabed();
             buildVoxelCoralsAndSeaweed();
-            buildVoxelSurfaceAndRays();
-
-            function startGame(e) {
-                if (e && typeof e.preventDefault === 'function') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-                if (gameStarted) return;
-                initAudio();
-                gameStarted = true;
-                if (startScreen) {
-                    startScreen.style.display = 'none';
-                    startScreen.style.pointerEvents = 'none';
-                }
-                const camHintEl = document.getElementById('cam-hint');
-                if (camHintEl) {
-                    setTimeout(() => {
-                        camHintEl.classList.add('hidden-hint');
-                    }, 5000);
-                }
-            }
-
-            if (btnStart) {
-                btnStart.addEventListener('click', startGame);
-                btnStart.addEventListener('pointerdown', startGame);
-                btnStart.addEventListener('touchend', startGame, { passive: false });
-            }
+            buildVoxelSurfaceAndSky();
 
             window.addEventListener('resize', () => {
                 camera.aspect = window.innerWidth / window.innerHeight;
@@ -2829,21 +3730,20 @@
                 const dt = Math.min(0.05, (now - lastTime) / 1000);
                 lastTime = now;
 
-                update(dt, now / 1000);
+                update(dt, now * 0.001);
                 renderer.render(scene, camera);
             }
 
             animate();
         } catch (err) {
-            console.error('Gagal menginisialisasi 3D Voxel Engine:', err);
             if (engineAlert) {
-                engineAlert.textContent = 'Terjadi kesalahan grafis: ' + (err && err.message ? err.message : 'WebGL tidak didukung');
                 engineAlert.style.display = 'block';
+                engineAlert.textContent = 'Terjadi kendala WebGL: ' + (err && err.message ? err.message : 'Muat ulang halaman.');
             }
         }
     }
 
-    // Pastikan skrip menunggu hingga Three.js siap bila dimuat dari fallback CDN
+    // Jalankan inisialisasi segera jika Three.js siap, atau tunggu window load
     if (typeof window.THREE !== 'undefined') {
         bootGameEngine();
     } else {
